@@ -1,46 +1,22 @@
-import { ProjectGrid } from "@/components/site/ProjectCard";
-import { Gap } from "@/components/site/Section";
-import { projects, type Project } from "@/data/portfolio";
-import { delay } from "@/lib/stagger";
-import { ArrowLeft, CircleAlert, CircleCheck, CircleX, Globe, Lightbulb, Wrench, type LucideIcon } from "lucide-react";
+import { projects } from "@/data/portfolio";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { FaGithub } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
 import "./case-study.css";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 function useProject() {
   const { pathname } = useLocation();
   return projects.find((p) => p.caseStudy === pathname);
 }
 
-const Icon = ({ icon: I, size = 18 }: { icon: LucideIcon; size?: number }) => (
-  <I className="cs-icon" size={size} strokeWidth={1.75} aria-hidden />
-);
-
-/** Live, Building or Shipped, as on the project cards; an award as a gold chip. */
-function Status({ project }: { project: Project }) {
-  return (
-    <>
-      {project.award && <li className="cs-award">🏆 {project.award}</li>}
-      {project.inProgress ? (
-        <li className="s-status s-status--building">Building</li>
-      ) : project.live ? (
-        <li className="s-status">Live</li>
-      ) : (
-        <li className="s-status s-status--shipped">Shipped</li>
-      )}
-    </>
-  );
-}
-
-/**
- * The page, inside the site shell: back link, hero image, header, then each
- * section ruled off from the next. Images marked .cs-expandable open big.
- */
+/** Long-form case study shell in the Ink editorial style. */
 export function CaseStudy({ children }: { children: ReactNode }) {
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
   const [shown, setShown] = useState(false);
@@ -82,25 +58,25 @@ export function CaseStudy({ children }: { children: ReactNode }) {
   );
 }
 
-/** On wide screens, the page's sections in the left margin; the one being read is lit. */
+/** Quiet left-margin TOC rail on wide screens. */
 function Rail() {
   const [items, setItems] = useState<{ id: string; label: string }[]>([]);
   const [active, setActive] = useState("");
-  // a click on the rail holds its section lit while the page scrolls there
   const locked = useRef(false);
   const lockTimer = useRef(0);
 
   useEffect(() => {
     const sections = [...document.querySelectorAll<HTMLElement>("[data-toc]")];
-    const frame = requestAnimationFrame(() => setItems(sections.map((el) => ({ id: el.id, label: el.dataset.toc! }))));
+    const frame = requestAnimationFrame(() =>
+      setItems(sections.map((el) => ({ id: el.id, label: el.dataset.toc! }))),
+    );
     const mark = (id: string) => {
       setActive(id);
       sections.forEach((s) => s.classList.toggle("is-active", s.id === id));
     };
-    // the last section whose top has passed 65% of the viewport
     const update = () => {
       if (locked.current) return;
-      const line = window.innerHeight * 0.65;
+      const line = window.innerHeight * 0.55;
       let id = sections[0]?.id ?? "";
       for (const s of sections) if (s.getBoundingClientRect().top <= line) id = s.id;
       if (id) mark(id);
@@ -137,9 +113,11 @@ function Rail() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  if (items.length === 0) return null;
+
   return (
-    <aside className="site cs-rail" aria-label="Case study sections">
-      <p className="cs-rail-title">On this page</p>
+    <aside className="cs-rail" aria-label="Case study sections">
+      <p className="cs-rail-title">on this page</p>
       <nav className="cs-rail-nav">
         {items.map((it) => (
           <a
@@ -159,80 +137,83 @@ function Rail() {
   );
 }
 
-/** ← Projects, the hero image, then where it was made, the title, its status, tags and links. */
+/** Back link, title, subtle meta row, and hero screenshot. */
 export function Hero({ src, alt, title }: { src: string; alt: string; title: string }) {
   const project = useProject();
 
   return (
     <>
       {createPortal(<Rail />, document.body)}
-      <div className="s-back s-rule-b s-in">
-        <Link to="/projects">
-          <ArrowLeft size={13} strokeWidth={2} />
-          Projects
+      <div className="cs-top">
+        <Link to="/projects" className="cs-back">
+          &larr; projects
         </Link>
-      </div>
-      <Gap />
-      <div className="cs-hero-media s-rule-b s-in" style={delay(1)}>
-        <img src={src} alt={alt} className="cs-expandable" style={{ backgroundColor: project?.tint }} />
-      </div>
-      <header className="cs-head s-rule-b s-in" style={delay(2)}>
         {project && (
-          <p className="cs-context">
-            {project.contextIcon && <img src={project.contextIcon} alt="" aria-hidden />}
-            {project.context}
-            {project.dates && <span className="cs-dates">{project.dates}</span>}
+          <p className="cs-meta-line">
+            <span>{project.dates}</span>
+            <span>&middot;</span>
+            <span>{project.context}</span>
+            {project.award && (
+              <>
+                <span>&middot;</span>
+                <span className="cs-meta-award">{project.award}</span>
+              </>
+            )}
           </p>
         )}
-        <h1 className="s-h1">{project?.title ?? title}</h1>
+        <h1 className="cs-title">{project?.title ?? title}</h1>
         {project && (
-          <div className="cs-head-row">
-            <ul className="cs-badges">
-              <Status project={project} />
-              {project.stack.slice(0, 4).map((t) => (
-                <li key={t} className="s-tag">
+          <div className="cs-head-sub">
+            <div className="ink-tags">
+              {project.stack.map((t) => (
+                <span key={t} className="ink-tag">
                   {t}
-                </li>
+                </span>
               ))}
-            </ul>
-            <div className="s-card-links">
-              {project.live && (
-                <a href={project.live} {...ext} className="s-icon-btn" aria-label={`${project.title} live site`} title="Live site">
-                  <Globe size={16} strokeWidth={1.8} />
-                </a>
-              )}
-              {project.github && (
-                <a href={project.github} {...ext} className="s-icon-btn" aria-label={`${project.title} on GitHub`} title="GitHub">
-                  <FaGithub size={16} />
-                </a>
-              )}
             </div>
+            {(project.live || project.github) && (
+              <div className="cs-head-links">
+                {project.live && (
+                  <a href={project.live} {...ext} className="ink-link-action">
+                    live
+                  </a>
+                )}
+                {project.github && (
+                  <a href={project.github} {...ext} className="ink-link-action">
+                    source
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         )}
-      </header>
+      </div>
+
+      <div className="cs-hero-media">
+        <img src={src} alt={alt} className="cs-expandable" />
+      </div>
     </>
   );
 }
 
-/** A chapter: a serif heading row (also its entry in the rail), ruled off, then its body. */
-function Chapter({ id, label, children, order = 3 }: { id: string; label: string; children: ReactNode; order?: number }) {
+function Chapter({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <>
-      <Gap />
-      <section id={id} data-toc={label} className="cs-section s-in" style={delay(order)}>
-        <div className="s-head s-rule-b">
-          <h2 className="s-h2">{label}</h2>
-        </div>
-        <div className="cs-body-wrap">{children}</div>
-      </section>
-    </>
+    <section id={id} data-toc={label.toLowerCase()} className="cs-section">
+      <h2 className="ink-label">{label}</h2>
+      <div className="cs-body-wrap">{children}</div>
+    </section>
   );
 }
 
-/** TL;DR: the pitch, then the key facts. */
-export function Intro({ meta, children }: { meta: { label: string; value: string }[]; children: ReactNode }) {
+export function Intro({
+  meta,
+  children,
+}: {
+  meta: { label: string; value: string }[];
+  children: ReactNode;
+}) {
   return (
-    <Chapter id="tldr" label="TL;DR">
+    <Chapter id="tldr" label="tl;dr">
       <div className="cs-prose">{children}</div>
       <dl className="cs-meta">
         {meta.map((m) => (
@@ -250,44 +231,50 @@ export function Lede({ children }: { children: ReactNode }) {
   return <p className="cs-lede">{children}</p>;
 }
 
-/** A chapter with an optional question-style heading under its label. */
-export function Section({ eyebrow, heading, children }: { eyebrow: string; heading?: string; children: ReactNode }) {
-  const label = eyebrow.toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+export function Section({
+  eyebrow,
+  heading,
+  children,
+}: {
+  eyebrow: string;
+  heading?: string;
+  children: ReactNode;
+}) {
+  const label = eyebrow.toLowerCase();
   return (
-    <Chapter id={slug(eyebrow)} label={label} order={4}>
+    <Chapter id={slug(eyebrow)} label={label}>
       {heading && <h3 className="cs-h2">{heading}</h3>}
       {children}
     </Chapter>
   );
 }
 
-/** A pain point, as a card. */
 export function Beat({ title, body }: { title: string; body: ReactNode; glyph?: string }) {
   return (
-    <div className="cs-card">
-      <p className="cs-card-label">
-        <Icon icon={CircleAlert} />
-        {title}
-      </p>
-      <p className="cs-card-body">{body}</p>
+    <div className="cs-note">
+      <p className="cs-note-title">{title}</p>
+      <p className="cs-note-body">{body}</p>
     </div>
   );
 }
 
-/** A first attempt (or, muted, what was wrong with it), as a card. */
-export function Card({ title, tone = "default", children }: { title: string; tone?: "default" | "muted"; children: ReactNode }) {
+export function Card({
+  title,
+  tone = "default",
+  children,
+}: {
+  title: string;
+  tone?: "default" | "muted";
+  children: ReactNode;
+}) {
   return (
-    <div className={tone === "muted" ? "cs-card cs-card--muted" : "cs-card"}>
-      <p className="cs-card-label">
-        <Icon icon={tone === "muted" ? CircleX : Wrench} />
-        {title}
-      </p>
-      <div className="cs-card-body">{children}</div>
+    <div className={tone === "muted" ? "cs-note cs-note--muted" : "cs-note"}>
+      <p className="cs-note-title">{title}</p>
+      <div className="cs-note-body">{children}</div>
     </div>
   );
 }
 
-/** A numbered step: the number rides along (sticky) while its text and image scroll. */
 export function Feature({
   number,
   title,
@@ -314,19 +301,14 @@ export function Feature({
   );
 }
 
-/** A connecting line between two steps. */
 export function Bridge({ children }: { children: ReactNode }) {
   return <p className="cs-bridge">{children}</p>;
 }
 
-/** A lesson or a next step: its title beside its body. */
 export function Reflection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="cs-learning">
-      <h4 className="cs-h3">
-        <Icon icon={Lightbulb} />
-        {title}
-      </h4>
+      <h4 className="cs-h3">{title}</h4>
       <p className="cs-text">{children}</p>
     </div>
   );
@@ -336,41 +318,42 @@ export function ImpactList({ items }: { items: string[] }) {
   return (
     <ul className="cs-impact">
       {items.map((item) => (
-        <li key={item}>
-          <Icon icon={CircleCheck} />
-          <span>{item}</span>
-        </li>
+        <li key={item}>{item}</li>
       ))}
     </ul>
   );
 }
 
-/** The sign-off, then the next two case studies as project cards. */
 export function BackLink() {
   const project = useProject();
   const studies = projects.filter((p) => p.caseStudy).reverse();
   const at = studies.findIndex((p) => p === project);
-  const next = [1, 2].map((k) => studies[(at + k) % studies.length]).filter((p) => p && p !== project);
+  const next = [1, 2]
+    .map((k) => studies[(at + k) % studies.length])
+    .filter((p) => p && p !== project);
 
   return (
     <>
-      <Gap />
-      <p className="cs-thanks s-rule-b">Thanks for reading.</p>
+      <p className="cs-thanks">Thanks for reading.</p>
       {next.length > 0 && (
-        <>
-          <Gap />
-          <section aria-labelledby="up-next">
-            <div className="s-head s-rule-b">
-              <h2 id="up-next" className="s-h2">
-                Up next
-              </h2>
-              <Link to="/projects" className="s-more">
-                All projects
-              </Link>
-            </div>
-            <ProjectGrid projects={next} />
-          </section>
-        </>
+        <section aria-labelledby="up-next">
+          <div className="ink-label-row">
+            <h2 id="up-next" className="ink-label">
+              Up next
+            </h2>
+            <Link to="/projects" className="ink-label-more">
+              all projects &rarr;
+            </Link>
+          </div>
+          <ul className="ink-posts">
+            {next.map((p) => (
+              <li key={p.title}>
+                <span className="ink-post-date">{p.dates}</span>
+                <Link to={p.caseStudy!}>{p.title} &mdash; {p.shortDescription}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );

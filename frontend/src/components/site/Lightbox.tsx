@@ -41,14 +41,19 @@ export default function Lightbox({
   return createPortal(
     <div
       ref={box}
-      className="site s-lightbox"
+      className="ink-lightbox"
       role="dialog"
       aria-modal="true"
       aria-label={photo.name}
       tabIndex={-1}
       onKeyDown={onKey}
       onClick={(e) => {
-        if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains("s-lightbox-stage")) onClose();
+        if (
+          e.target === e.currentTarget ||
+          (e.target as HTMLElement).classList.contains("ink-lightbox-stage")
+        ) {
+          onClose();
+        }
       }}
       onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
@@ -58,15 +63,15 @@ export default function Lightbox({
         if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
       }}
     >
-      <div className="s-lightbox-bar">
+      <div className="ink-lightbox-bar">
         <span>
           {index + 1} / {n}
         </span>
-        <button type="button" className="s-icon-btn" onClick={onClose} aria-label="Close">
-          <X size={18} />
+        <button type="button" className="ink-lightbox-close" onClick={onClose} aria-label="Close">
+          <X size={16} strokeWidth={1.75} />
         </button>
       </div>
-      <div className="s-lightbox-stage">
+      <div className="ink-lightbox-stage">
         {photo.kind === "video" ? (
           <video key={photo.src} src={photo.src} controls autoPlay playsInline />
         ) : (
@@ -74,16 +79,26 @@ export default function Lightbox({
         )}
         {n > 1 && (
           <>
-            <button type="button" className="s-lightbox-nav s-lightbox-nav--prev" onClick={() => step(-1)} aria-label="Previous photo">
-              <ChevronLeft size={18} />
+            <button
+              type="button"
+              className="ink-lightbox-nav ink-lightbox-nav--prev"
+              onClick={() => step(-1)}
+              aria-label="Previous photo"
+            >
+              <ChevronLeft size={16} strokeWidth={1.75} />
             </button>
-            <button type="button" className="s-lightbox-nav s-lightbox-nav--next" onClick={() => step(1)} aria-label="Next photo">
-              <ChevronRight size={18} />
+            <button
+              type="button"
+              className="ink-lightbox-nav ink-lightbox-nav--next"
+              onClick={() => step(1)}
+              aria-label="Next photo"
+            >
+              <ChevronRight size={16} strokeWidth={1.75} />
             </button>
           </>
         )}
       </div>
-      <p className="s-lightbox-cap">{photo.caption ?? ""}</p>
+      <p className="ink-lightbox-cap">{photo.caption ?? ""}</p>
     </div>,
     document.body,
   );

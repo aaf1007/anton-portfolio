@@ -5,6 +5,7 @@ import ExperiencePage from "./pages/ExperiencePage";
 import HomePage from "./pages/HomePage";
 import PhotosPage from "./pages/PhotosPage";
 import ProjectsPage from "./pages/ProjectsPage";
+import RecruitersPage from "./pages/RecruitersPage";
 import ResumePage from "./pages/ResumePage";
 import BSCodePage from "./pages/projects/BSCodePage";
 import CareerConnectPage from "./pages/projects/CareerConnectPage";
@@ -34,14 +35,16 @@ function App() {
           <Route path="projects/myprofessor" element={<MyProfessorPage />} />
           <Route path="projects/tumor-classifier" element={<TumorClassifierPage />} />
           <Route path="experience" element={<ExperiencePage />} />
-          <Route path="photos" element={<PhotosPage />} />
+          <Route path="life" element={<PhotosPage />} />
+          <Route path="recruiters" element={<RecruitersPage />} />
+          <Route path="recruiter" element={<Navigate to="/recruiters" replace />} />
           <Route path="resume" element={<ResumePage />} />
           {/* old addresses */}
           <Route path="profile" element={<Navigate to="/experience" replace />} />
-          <Route path="about" element={<Navigate to="/experience" replace />} />
+          <Route path="about" element={<Navigate to="/" replace />} />
           <Route path="contact" element={<Navigate to="/" replace />} />
-          <Route path="quests" element={<Navigate to="/photos" replace />} />
-          <Route path="life" element={<Navigate to="/photos" replace />} />
+          <Route path="quests" element={<Navigate to="/life" replace />} />
+          <Route path="photos" element={<Navigate to="/life" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

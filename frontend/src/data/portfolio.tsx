@@ -15,22 +15,27 @@ import {
   SiPython,
   SiPytorch,
   SiReact,
+  SiRust,
   SiScikitlearn,
   SiSpringboot,
-  SiSwift,
   SiTailwindcss,
   SiTypescript,
   SiVercel,
   SiVite,
+  SiVuedotjs,
 } from "react-icons/si";
 
 export type Project = {
   title: string;
   description: ReactNode;
   shortDescription: string;
+  /** editorial paragraph shown in the Ink project list */
+  summary: string;
+  /** show in the home page's featured projects list */
+  featured?: boolean;
   /** card / hero image (root-relative path) */
   image?: string;
-  /** a screen recording: plays over the image while the card is hovered */
+  /** a screen recording: opens in the demo modal (and serves as hover preview if no image) */
   video?: string;
   stack: string[];
   live?: string;
@@ -42,7 +47,7 @@ export type Project = {
   context: string;
   /** small icon shown before the context */
   contextIcon?: string;
-  /** a win worth flagging on the card */
+  /** a win worth flagging */
   award?: string;
   /** background of the card's image well */
   tint: string;
@@ -59,54 +64,112 @@ export type Skill = {
 
 export type Experience = {
   role: string;
+  employmentType?: string;
   logo?: string;
+  /** full-bleed logo tile without extra white padding (e.g. Loopy app icon) */
+  logoBleed?: boolean;
   org: string;
   url?: string;
-  location: string;
+  location?: string;
   dates: string;
   current?: boolean;
   points: string[];
   stack: string[];
 };
 
+export type Education = {
+  school: string;
+  program: string;
+  location?: string;
+  url?: string;
+  logo?: string;
+  note?: string;
+};
+
+export type NewsItem = {
+  date: string;
+  featured?: boolean;
+  body: ReactNode;
+};
+
 export const links = {
   linkedin: "https://www.linkedin.com/in/antonflorendo/",
   github: "https://github.com/aaf1007",
+  antSkills: "https://github.com/aaf1007/ant-skills",
+  loopy: "https://www.buildloopy.dev/",
+  email: "antonflorendo7@gmail.com",
   resume: "/resume",
+  resumePdf: "/resume.pdf",
 };
 
-/**
- * The home page's header card. `banner` (a wide strip, about 1600 × 420) and
- * `avatar` (square) are root-relative paths in public/; leave either unset and
- * a placeholder shows in its place.
- */
 export const profile: {
   name: string;
   short: string;
-  /** cycles under the name */
   roles: string[];
   location: string;
+  status: string;
   banner?: string;
   avatar?: string;
 } = {
   name: "Anton Florendo",
   short: "Anton",
-  roles: ["Software Engineer", "Data Science @ SFU", "Hackathon Winner"],
-  location: "Vancouver, BC",
+  roles: ["SWE Intern @ SAP", "Data Science @ SFU", "AI-Native Developer"],
+  location: "Greater Vancouver Metropolitan Area",
+  status: "interning at sap · building loopy · always refining ai-native dev workflows",
   banner: "/banner.jpg",
   avatar: "/about-me.jpg",
 };
 
-/** The home page's About bullets. */
+/** The home page's bio paragraph (Ink editorial intro). */
+export const introBio: ReactNode = (
+  <>
+    Hi! I&rsquo;m an AI-native developer and data science student at{" "}
+    <a href="https://www.sfu.ca/" target="_blank" rel="noopener noreferrer">
+      Simon Fraser University
+    </a>
+    , always looking for ways to improve my engineering workflows — I even maintain my own{" "}
+    <a href={links.antSkills} target="_blank" rel="noopener noreferrer">
+      Claude Code skills
+    </a>
+    . Right now I&rsquo;m a software engineer intern at{" "}
+    <a href="https://www.sap.com/" target="_blank" rel="noopener noreferrer">
+      SAP
+    </a>{" "}
+    in Vancouver, where I helped launch an AI documentation workspace serving 20,000 day-one API requests and designed
+    the event reducer behind its agent runs. On my own, I&rsquo;m building{" "}
+    <a href={links.loopy} target="_blank" rel="noopener noreferrer">
+      Loopy
+    </a>
+    , a calm control room for running parallel coding agents in Git worktrees. Before that:{" "}
+    <a href="https://syllabyss.tech" target="_blank" rel="noopener noreferrer">
+      Syllabyss
+    </a>{" "}
+    at StormHacks 2026, a production solar sizing tool acquired by{" "}
+    <a href="https://www.xantrex.com/" target="_blank" rel="noopener noreferrer">
+      Xantrex
+    </a>
+    , SillyHacks winner <Link to="/projects/bscode">BSCode</Link>, and{" "}
+    <Link to="/projects/verifai">VerifAI</Link>. Always up to connect over{" "}
+    <a href={`mailto:${links.email}`}>email</a> or{" "}
+    <a href={links.linkedin} target="_blank" rel="noopener noreferrer">
+      LinkedIn
+    </a>
+    .
+  </>
+);
+
+/** Legacy bullets kept for compatibility. */
 export const about: ReactNode[] = [
   <>
-    I&rsquo;m a <strong>software engineer</strong> drawn to the spot where web apps meet LLMs: practical AI tools you can
-    actually use, from <Link to="/projects/verifai">browser extensions</Link> and{" "}
-    <Link to="/projects/careerconnect">matching engines</Link> to study games built from your own notes.
+    I&rsquo;m an <strong>AI-native software engineer</strong> obsessed with better developer workflows and practical AI
+    tools — from <a href={links.loopy} target="_blank" rel="noopener noreferrer">Loopy</a> and{" "}
+    <a href={links.antSkills} target="_blank" rel="noopener noreferrer">ant-skills</a> to{" "}
+    <Link to="/projects/verifai">browser extensions</Link> and{" "}
+    <Link to="/projects/careerconnect">matching engines</Link>.
   </>,
   <>
-    I build with <strong>React, TypeScript, Python and Spring Boot</strong>, and I&rsquo;m now shipping as a software
-    engineer intern at <strong>SAP</strong>.
+    I build with <strong>TypeScript, Java, Python, Rust, React, and Spring Boot</strong>, and I&rsquo;m shipping as a
+    software engineer intern at <strong>SAP</strong>.
   </>,
   <>
     I study <strong>data science at Simon Fraser University</strong> after two years of computer science at Douglas
@@ -115,49 +178,98 @@ export const about: ReactNode[] = [
   </>,
 ];
 
-export type Education = {
-  school: string;
-  program: string;
-  url?: string;
-  logo?: string;
-  note?: string;
-};
-
 // newest first
 export const education: Education[] = [
   {
     school: "Simon Fraser University",
-    program: "Data Science",
+    program: "B.S. Data Science",
+    location: "Burnaby, BC",
     url: "https://www.sfu.ca/",
     logo: "/sfu-logo.svg",
-    note: "Current",
+    note: "2025 – Present · Expected May 2028",
   },
   {
     school: "Douglas College",
     program: "Computer Science",
+    location: "New Westminster, BC",
     url: "https://www.douglascollege.ca/",
     logo: "/douglas-college-logo.svg",
-    note: "Two years",
+    note: "2023 – 2025",
   },
 ];
 
-// newest first; rendered in this order
+// Newest first; professional experience from Anton_Florendo_2027.pdf.
 export const experience: Experience[] = [
   {
-    role: "Software Engineer Intern",
+    role: "Founder",
+    org: "Loopy",
+    logo: "/loopy-logo.svg",
+    logoBleed: true,
+    url: links.loopy,
+    dates: "Nov 2026 – Present",
+    current: true,
+    points: [
+      "Building an open-source workspace for running coding agents across projects, reviewing changes, and shipping work from one place.",
+    ],
+    stack: ["TypeScript", "React", "Electron", "Git Worktrees"],
+  },
+  {
+    role: "Software Engineer",
+    employmentType: "Internship",
     org: "SAP",
     logo: "/sap-logo.svg",
     url: "https://www.sap.com/",
     location: "Vancouver, BC",
-    dates: "Sept 2026 – now",
+    dates: "Sep 2026 – Present",
     current: true,
     points: [
-      "Helped launch an AI documentation workspace that served 20,000 API requests on day one by shipping 30 Vue 3 features and fixes in 2 months, 25 of them backed by regression tests.",
-      "Designed a pure event reducer for AI agent runs (ordering, duplicate suppression, concurrent tool and sub-agent state, replay from history), backed by 22 new tests, after reading the Python (LangChain) and Java proxy source to pin down the event schema.",
+      "Developing and enhancing SAP UACP's Content Management System, Dashboard, Help Portal, and UACP services.",
+      "Helped launch an AI documentation workspace that served 20,000 API requests on day one by shipping 30 features and fixes in 2 months, including 25 regression tests.",
+      "Designed a pure event reducer for AI agent runs (ordering, duplicate suppression, concurrent tool and sub-agent state, replay from history) and added 22 new tests using the LangChain and Spring Boot proxy to optimize and pin down the event schema.",
       "Eliminated list corruption in documentation search, verified by 47 unit tests, by replacing a regex over raw HTML with a TreeWalker and Range algorithm that splits matches at block boundaries.",
-      "Designing a backend service for admin-managed portal categories and page layout, defining the workflows, API contract and data model ahead of implementation in Java (Spring Boot).",
+      "Designing a backend microservice for admin-managed portal categories and page layout, defining workflows, API contracts, and the data model ahead of implementation in Java with Spring Boot.",
     ],
-    stack: ["Vue 3", "TypeScript", "Java", "Spring Boot"],
+    stack: ["Java", "Spring Boot", "Vue 3", "Pinia", "LangChain", "Vitest"],
+  },
+  {
+    role: "Teaching Assistant (CMPT 1109)",
+    employmentType: "Contract · Part-time",
+    org: "Douglas College",
+    logo: "/douglas-college-logo.svg",
+    url: "https://www.douglascollege.ca/",
+    dates: "May 2024 – Aug 2024",
+    points: [],
+    stack: ["C++"],
+  },
+];
+
+// leadership & community involvement
+export const leadership: Experience[] = [
+  {
+    role: "Centre for Accessible Learning Note Taker",
+    org: "Simon Fraser University",
+    logo: "/sfu-logo.svg",
+    url: "https://www.sfu.ca/",
+    dates: "Sep 2025 – Dec 2025",
+    points: [],
+    stack: [],
+  },
+  {
+    role: "Treasurer",
+    org: "SFU Foodie Club",
+    logo: "/sfu-foodie-club.png",
+    dates: "Nov 2025 – Aug 2026",
+    points: [],
+    stack: [],
+  },
+  {
+    role: "Webmaster",
+    org: "Student Energy at SFU",
+    logo: "/student-energy.png",
+    dates: "Nov 2025 – Present",
+    current: true,
+    points: [],
+    stack: [],
   },
 ];
 
@@ -165,8 +277,9 @@ export const skills: Skill[] = [
   { name: "TypeScript", icon: SiTypescript, color: "#3178C6", category: "Languages" },
   { name: "Python", icon: SiPython, color: "#3776AB", category: "Languages" },
   { name: "Java", icon: FaJava, color: "#E76F00", category: "Languages" },
+  { name: "Rust", icon: SiRust, category: "Languages" },
   { name: "React", icon: SiReact, color: "#61DAFB", category: "Frontend" },
-  { name: "Swift", icon: SiSwift, color: "#F05138", category: "Languages" },
+  { name: "Vue", icon: SiVuedotjs, color: "#4FC08D", category: "Frontend" },
   { name: "Next.js", icon: SiNextdotjs, category: "Frontend" },
   { name: "Tailwind", icon: SiTailwindcss, color: "#06B6D4", category: "Frontend" },
   { name: "Vite", icon: SiVite, color: "#646CFF", category: "Frontend" },
@@ -184,23 +297,37 @@ export const skills: Skill[] = [
   { name: "Vercel", icon: SiVercel, category: "Tools" },
 ];
 
+export const skillGroups: { label: string; items: string[] }[] = [
+  { label: "Languages", items: ["Java", "TypeScript", "JavaScript", "Python", "Rust", "SQL"] },
+  {
+    label: "Frameworks",
+    items: ["React", "Next.js", "Vue.js", "Pinia", "Spring Boot", "Express.js", "Node.js", "FastAPI", "LangGraph", "Tauri"],
+  },
+  { label: "Databases", items: ["PostgreSQL", "TimescaleDB", "MongoDB", "Redis"] },
+  {
+    label: "AI & Tools",
+    items: ["Claude Code", "Codex", "Cursor", "Git", "GitHub Actions", "Docker", "Vitest", "Vite", "Jira", "Vercel"],
+  },
+];
+
 export const projects: Project[] = [
   {
     title: "Statify",
     shortDescription:
       "Full-stack music analytics dashboard for surfacing Spotify listening patterns across configurable time ranges.",
+    summary:
+      "Full-stack music analytics dashboard integrating the Spotify Web API to surface top artists, tracks, and listening history across configurable time ranges.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          Architected a <strong>full-stack music analytics dashboard</strong>{" "}
-          integrating the <strong>Spotify Web API</strong> to surface top
-          artists, tracks, and listening history across configurable time
-          ranges.
+          Architected a <strong>full-stack music analytics dashboard</strong> integrating the{" "}
+          <strong>Spotify Web API</strong> to surface top artists, tracks, and listening history across configurable
+          time ranges.
         </li>
       </ul>
     ),
     image: "/thumbs/statify.webp",
-    stack: ["React", "Next.js", "Tailwind CSS", "Javascript", "Spotify API"],
+    stack: ["React", "Next.js", "Tailwind CSS", "JavaScript", "Spotify API"],
     github: "https://github.com/aaf1007/statify",
     inProgress: false,
     dates: "2025",
@@ -211,27 +338,24 @@ export const projects: Project[] = [
     title: "Rubik's Cube Solver",
     shortDescription:
       "Java implementation of Kociemba's two-phase algorithm — solves any valid cube in under a second, in 20–25 moves.",
+    summary:
+      "Java implementation of Herbert Kociemba's two-phase algorithm for CMPT 225. Encodes cube states as integer coordinates with precomputed O(1) move tables and 4-bit nibble-packed BFS pruning tables — solves any valid cube in under a second and ~2 MB of memory.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          Implemented Herbert Kociemba's{" "}
-          <strong>two-phase algorithm</strong> in <strong>Java</strong> for{" "}
-          <strong>CMPT 225</strong>, cutting the search space from roughly{" "}
-          4.3 &times; 10<sup>19</sup> cube states down to about 10
-          <sup>7</sup> + 10<sup>6</sup> by first solving into the{" "}
-          <strong>G1 subgroup</strong>, then finishing with a restricted move
-          set.
+          Implemented Herbert Kociemba&rsquo;s <strong>two-phase algorithm</strong> in <strong>Java</strong> for{" "}
+          <strong>CMPT 225</strong>, cutting the search space from roughly 4.3 &times; 10<sup>19</sup> cube states down
+          to about 10<sup>7</sup> + 10<sup>6</sup> by first solving into the <strong>G1 subgroup</strong>, then
+          finishing with a restricted move set.
         </li>
         <li>
-          Encoded cube state as <strong>integer coordinates</strong> (twist,
-          flip, slice, and permutations) backed by precomputed{" "}
-          <strong>move tables</strong>, reducing each move application during{" "}
-          <strong>IDA* search</strong> to an O(1) lookup.
+          Encoded cube state as <strong>integer coordinates</strong> (twist, flip, slice, and permutations) backed by
+          precomputed <strong>move tables</strong>, reducing each move application during <strong>IDA* search</strong>{" "}
+          to an O(1) lookup.
         </li>
         <li>
-          Built admissible heuristics from <strong>pruning tables</strong>{" "}
-          generated by backward BFS and <strong>nibble-packed</strong> to 4 bits
-          per entry, halving memory — the solver runs in ~2 MB.
+          Built admissible heuristics from <strong>pruning tables</strong> generated by backward BFS and{" "}
+          <strong>nibble-packed</strong> to 4 bits per entry, halving memory — the solver runs in ~2 MB.
         </li>
       </ul>
     ),
@@ -245,31 +369,23 @@ export const projects: Project[] = [
   },
   {
     title: "SFU CareerConnect",
+    featured: true,
     shortDescription:
       "AI-powered internship matching platform ranking live postings against coursework and resume context.",
+    summary:
+      "AI internship matching platform ranking live LinkedIn postings against a student's SFU coursework and resume through a multi-phase Gemini pipeline in under 15 seconds. Built on Next.js App Router with MongoDB, a Redis caching tier (30-min session, 24-hr listing TTLs), Web Streams status updates, and round-robin API key rotation.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          Built an <strong>AI-powered internship matching platform</strong>{" "}
-          using <strong>Gemini AI</strong> and the{" "}
-          <strong>LinkedIn Jobs API</strong>, scraping live postings and ranking
-          them against a user's SFU coursework and resume via a{" "}
-          <strong>multi-phase prompt pipeline</strong>.
+          Built an <strong>AI-powered internship matching platform</strong> using <strong>Gemini AI</strong> and the{" "}
+          <strong>LinkedIn Jobs API</strong>, scraping live postings and ranking them against a user&rsquo;s SFU
+          coursework and resume via a <strong>multi-phase prompt pipeline</strong>.
         </li>
       </ul>
     ),
     image: "/thumbs/sfucareer.webp",
     video: "/careerconnect.mp4",
-    stack: [
-      "React",
-      "Next.js",
-      "Tailwind CSS",
-      "Javascript",
-      "Gemini AI",
-      "MongoDB",
-      "Redis",
-      "Google OAuth",
-    ],
+    stack: ["Next.js", "React", "Gemini", "MongoDB", "Redis", "Google OAuth"],
     live: "https://sfu-careerconnect.vercel.app",
     github: "https://github.com/aaf1007/sfu-careerconnect",
     caseStudy: "/projects/careerconnect",
@@ -283,18 +399,19 @@ export const projects: Project[] = [
     title: "PantryPal",
     shortDescription:
       "AI-powered recipe generation app that turns available ingredients into structured meal suggestions.",
+    summary:
+      "Full-stack React, TypeScript, and Spring Boot web app that turns whatever ingredients you have on hand into structured meal suggestions with Gemini.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          Built an <strong>AI-powered recipe generation app</strong> that
-          transforms available ingredients into structured meal suggestions
-          using <strong>Gemini AI</strong>, helping users quickly create recipes
-          from what they already have on hand.
+          Built an <strong>AI-powered recipe generation app</strong> that transforms available ingredients into
+          structured meal suggestions using <strong>Gemini AI</strong>, helping users quickly create recipes from what
+          they already have on hand.
         </li>
       </ul>
     ),
     video: "https://res.cloudinary.com/dkmpatozu/video/upload/v1773298485/Loom_Cropping_-_11_March_2026_ictqqs.mp4",
-    stack: ["React", "Spring Boot", "TypeScript", "Java"],
+    stack: ["React", "TypeScript", "Spring Boot", "Java"],
     live: "https://pantry-pal-umber.vercel.app",
     github: "https://github.com/aaf1007/PantryPal",
     inProgress: false,
@@ -306,27 +423,23 @@ export const projects: Project[] = [
     title: "Stock Market Predictor",
     shortDescription:
       "Per-ticker ML pipeline forecasting next-day close prices, served through a FastAPI backend that caches and auto-retrains its models.",
+    summary:
+      "Per-ticker regression pipeline (StandardScaler → LinearRegression) validated with TimeSeriesSplit on yfinance market data (~1.64% average RMSE across saved models). Served behind a FastAPI backend that caches joblib artifacts and returns 202 Accepted with background retraining whenever a model is missing or 7 days stale.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          Built a stock forecasting service that trains{" "}
-          <strong>one regression pipeline per ticker</strong> (
-          <strong>StandardScaler</strong> &rarr;{" "}
-          <strong>LinearRegression</strong>) on <strong>yfinance</strong> market
-          data, predicting the next-day close from price, volume, a 20-day
-          moving average, and 20-day volatility, validated with{" "}
-          <strong>TimeSeriesSplit</strong>.
+          Built a stock forecasting service that trains <strong>one regression pipeline per ticker</strong> (
+          <strong>StandardScaler</strong> &rarr; <strong>LinearRegression</strong>) on <strong>yfinance</strong> market
+          data, predicting the next-day close from price, volume, a 20-day moving average, and 20-day volatility,
+          validated with <strong>TimeSeriesSplit</strong>.
         </li>
         <li>
-          A <strong>FastAPI</strong> backend caches each trained model as a{" "}
-          <strong>joblib</strong> artifact and retrains it in a background task
-          whenever it is missing or more than 7 days stale, returning{" "}
-          <strong>202 Accepted</strong> with a polling endpoint so clients never
-          block on a cold train.
+          A <strong>FastAPI</strong> backend caches each trained model as a <strong>joblib</strong> artifact and
+          retrains it in a background task whenever it is missing or more than 7 days stale, returning{" "}
+          <strong>202 Accepted</strong> with a polling endpoint so clients never block on a cold train.
         </li>
         <li>
-          Current saved models average <strong>~1.64% RMSE</strong> on next-day
-          return error (AAPL 2.10%, T.TO 1.17%).
+          Current saved models average <strong>~1.64% RMSE</strong> on next-day return error (AAPL 2.10%, T.TO 1.17%).
         </li>
       </ul>
     ),
@@ -334,7 +447,7 @@ export const projects: Project[] = [
     stack: ["Python", "FastAPI", "scikit-learn", "yfinance", "pandas", "joblib"],
     github: "https://github.com/aaf1007/stock-market-predictor",
     inProgress: false,
-    dates: "February 2026",
+    dates: "Feb 2026",
     context: "Personal",
     tint: "#dfe6f2",
   },
@@ -342,19 +455,19 @@ export const projects: Project[] = [
     title: "SFU MyProfessor",
     shortDescription:
       "Chrome extension that injects Rate My Professor context directly into SFU MySchedule.",
+    summary:
+      "Manifest V3 Chrome extension published on the Chrome Web Store that injects Rate My Professor ratings, difficulty, and would-take-again scores inline into SFU MySchedule, with name normalization and service-worker caching.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          A <strong>Chrome extension</strong> that injects{" "}
-          <strong>Rate My Professor</strong> ratings directly into the{" "}
-          <strong>SFU MySchedule</strong> course schedule using a{" "}
-          <strong>Manifest V3</strong> content script and background service
-          worker.
+          A <strong>Chrome extension</strong> that injects <strong>Rate My Professor</strong> ratings directly into the{" "}
+          <strong>SFU MySchedule</strong> course schedule using a <strong>Manifest V3</strong> content script and
+          background service worker.
         </li>
       </ul>
     ),
     image: "/thumbs/sfu-my-prof.webp",
-    stack: ["Javascript", "TypeScript", "Tailwind CSS"],
+    stack: ["TypeScript", "JavaScript", "Manifest V3", "Tailwind CSS"],
     live: "https://chromewebstore.google.com/detail/agcnjhkelnjokbchcjkldkphdkdclonp",
     github: "https://github.com/aaf1007/SFU-MyProfessor",
     caseStudy: "/projects/myprofessor",
@@ -366,29 +479,22 @@ export const projects: Project[] = [
   },
   {
     title: "VerifAI",
+    featured: true,
     shortDescription:
       "Chrome extension and FastAPI backend for instant AI fact-checking with verdicts, confidence, and cited sources.",
+    summary:
+      "Right-click fact-checker for the open web. Extracts highlighted claims with Groq, verifies them via Gemini Search Grounding, and streams verdicts, confidence scores, and clickable citations into a Manifest V3 browser sidepanel with saved history and a contextual follow-up chat.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          A <strong>Chrome extension</strong> and <strong>FastAPI backend</strong>{" "}
-          that lets users highlight any text on the web, right-click, and
-          receive an instant <strong>AI-powered fact-check</strong> with
-          verdict, confidence score, and cited sources.
+          A <strong>Chrome extension</strong> and <strong>FastAPI backend</strong> that lets users highlight any text on
+          the web, right-click, and receive an instant <strong>AI-powered fact-check</strong> with verdict, confidence
+          score, and cited sources.
         </li>
       </ul>
     ),
     image: "/thumbs/verifai-new.webp",
-    stack: [
-      "TypeScript",
-      "React",
-      "Python",
-      "FastAPI",
-      "WXT",
-      "Tailwind CSS",
-      "Groq",
-      "Gemini",
-    ],
+    stack: ["TypeScript", "React", "Python", "FastAPI", "WXT", "Groq", "Gemini"],
     github: "https://github.com/aaf1007/verifai",
     caseStudy: "/projects/verifai",
     inProgress: false,
@@ -397,38 +503,41 @@ export const projects: Project[] = [
     tint: "#e4eaf6",
   },
   {
-    title: "Comparative Diagnostic System for Breast Cancer Classification",
+    title: "Breast Cancer Diagnostic Classifier",
     shortDescription:
       "Machine-learning classifier comparison for breast tumor diagnosis, tuned to prioritize recall.",
+    summary:
+      "CMPT 310 comparative diagnostic pipeline on the UCI Breast Cancer Wisconsin dataset (569 samples, 30 features): logistic regression from scratch alongside tuned KNN and decision tree models, achieving ~96% accuracy with F2-score threshold tuning to minimize missed malignant cases.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
           As part of <strong>CMPT 310</strong>, built and compared multiple{" "}
-          <strong>machine learning classifiers</strong> to diagnose breast
-          tumors as benign or malignant on the{" "}
+          <strong>machine learning classifiers</strong> to diagnose breast tumors as benign or malignant on the{" "}
           <strong>UCI Breast Cancer Wisconsin</strong> dataset.
         </li>
       </ul>
     ),
     image: "/thumbs/cmpt310.webp",
-    stack: ["Python", "scikit-learn", "NumPy", "pandas", "Matplotlib", "Jupyter"],
+    stack: ["Python", "scikit-learn", "NumPy", "pandas", "Matplotlib"],
     github: "https://github.com/kunaljoshi2/Tumor-Classifier",
     caseStudy: "/projects/tumor-classifier",
     inProgress: false,
-    dates: "Jan 2026 - April 2026",
+    dates: "Jan – Apr 2026",
     context: "CMPT 310",
     tint: "#f7e4ea",
   },
   {
     title: "BSCode",
+    featured: true,
     shortDescription:
       "Web-based code editor with Monaco, Gemini chat, and intentionally chaotic focus tools.",
+    summary:
+      "Monaco-powered browser IDE with file-aware Google Gemini chat and first-class brain-rot split panels, built in 12 hours and awarded winner at SFU Surge SillyHacks 2026.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          A <strong>web-based code editor</strong> built with{" "}
-          <strong>Next.js</strong> and <strong>Monaco Editor</strong>, featuring
-          an integrated <strong>AI chat</strong> panel powered by{" "}
+          A <strong>web-based code editor</strong> built with <strong>Next.js</strong> and{" "}
+          <strong>Monaco Editor</strong>, featuring an integrated <strong>AI chat</strong> panel powered by{" "}
           <strong>Google Gemini</strong>.
         </li>
         <li>
@@ -437,134 +546,66 @@ export const projects: Project[] = [
       </ul>
     ),
     image: "/thumbs/bscode.webp",
-    stack: ["Next.js", "React", "Monaco Editor", "Tailwind CSS", "Google Gemini"],
+    stack: ["Next.js", "React", "Monaco Editor", "Tailwind CSS", "Gemini"],
     github: "https://github.com/ChakornK/bscode",
     live: "https://bscode-alpha.vercel.app/",
     caseStudy: "/projects/bscode",
     inProgress: false,
-    dates: "April 2026",
+    dates: "Apr 2026",
     context: "SFU Surge SillyHacks 2026",
     award: "Winner",
     tint: "#e6e8ee",
   },
   {
-    title: "Solar Calculator and Recommendation System",
+    title: "Solar Calculator & Recommendation System",
+    featured: true,
     shortDescription:
-      "MPPT solar charge controller calculator and recommendation system built for Xantrex Technology as a part of a client project for CMPT 276",
+      "MPPT solar charge controller calculator and recommendation system built for Xantrex Technology.",
+    summary:
+      "Dockerized full-stack MPPT solar charge-controller sizing tool shipped to Xantrex Technology Inc. across 3 Agile sprints and acquired for deployment to their customer base. Cross-references panel specs, array configuration, battery voltage, and NEC constraints against a live PostgreSQL product catalog, cutting manual sizing to one form submission.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          Built a <strong>client project for Xantrex</strong> that recommends
-          compatible <strong>MPPT solar charge controllers</strong> using solar
-          panel specifications, array configuration, battery bank voltage, and
-          NEC-style temperature correction.
+          Shipped a Dockerized full-stack solar charge-controller sizing tool to <strong>Xantrex Technology Inc.</strong>{" "}
+          across 3 Agile sprints with the client acquiring the project and deploying it to their customer base.
         </li>
         <li>
-          Implemented a <strong>Spring Boot</strong> application with
-          OpenWeatherMap location data, PostgreSQL-backed controller records,
-          and an authenticated admin flow for maintaining controller specs.
+          Built a <strong>PostgreSQL</strong>-backed recommendation engine cross-referencing solar configurations
+          against NEC constraints and a live product catalog, cutting manual sizing to one form submission.
         </li>
       </ul>
     ),
     image: "/thumbs/xantrex-calculator.webp",
-    stack: [
-      "Java",
-      "Spring Boot",
-      "Thymeleaf",
-      "PostgreSQL",
-      "Spring Security",
-      "OpenWeatherMap API",
-    ],
+    stack: ["Java", "Spring Boot", "PostgreSQL", "Docker", "Spring Security", "Thymeleaf"],
     github: "https://github.com/aaf1007/xantrex-calculator",
     inProgress: false,
-    dates: "Jan 2026 - May 2026",
+    dates: "Apr 2026",
     context: "Client · Xantrex",
     tint: "#e2e9f1",
   },
   {
-    title: "Chewws",
-    shortDescription: "Native iOS, AI-powered food journal and nutrition app.",
-    description: (
-      <ul className="space-y-1 pl-5 list-disc">
-        <li>
-          Building a <strong>native iOS food and drink journal</strong> in{" "}
-          <strong>SwiftUI</strong> where logging is the reward: one photo becomes
-          an <strong>on-device background-removed cut-out</strong> and an
-          auto-generated stamp.
-        </li>
-        <li>
-          Each entry fills six surfaces &mdash; a calendar, a{" "}
-          <strong>MapKit</strong> explore map, a postmark grid, a stamps
-          passport, milestone stickers, and a polaroid wall.
-        </li>
-        <li>
-          Runs entirely offline with no accounts or server: <strong>Vision</strong>{" "}
-          for cut-outs, <strong>SwiftData</strong> and on-device files for
-          storage. Currently preparing for <strong>TestFlight</strong>.
-        </li>
-      </ul>
-    ),
-    image: "/thumbs/chewws.webp",
-    stack: [
-      "Swift",
-      "SwiftUI",
-      "SwiftData",
-      "Vision",
-      "MapKit",
-      "CoreLocation",
-      "Python",
-      "FastAPI",
-      "OpenRouter"
-    ],
-    inProgress: true,
-    dates: "June 2026 - Present",
-    context: "iOS · coming soon to the App Store",
-    tint: "#f9eedd",
-  },
-  {
     title: "Syllabyss",
+    featured: true,
     shortDescription:
       "Turns your own course notes into pixel-art study games — rarer answers sink deeper.",
+    summary:
+      "AI study platform built at StormHacks 2026 that turns uploaded slides and notes into 6 study games via a Gemini structured-output pipeline with a second verification pass confirming 98% of cited answer evidence. Engineered a server-authoritative game engine with typo-tolerant SQL answer matching streaming every guess into a TimescaleDB hypertable for live continuous-aggregate leaderboards.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          Built a <strong>Next.js</strong> app that turns uploaded slides,
-          notes, and readings into study games with{" "}
-          <strong>Gemini structured output</strong>, citing the source page for
-          every answer and running a second pass to drop unsupported ones.
+          Built an AI platform that turns uploaded course materials into 6 study games through a{" "}
+          <strong>Gemini structured-output</strong> pipeline, with a second verification pass confirming{" "}
+          <strong>98%</strong> of cited answer evidence.
         </li>
         <li>
-          Shipped <strong>six game modes</strong> from the same notes, including
-          a Krillion-style dive where rarer answers score more and a{" "}
-          <strong>three.js</strong> first-person arena.
-        </li>
-        <li>
-          Created <strong>Sonar</strong>, a <strong>LangGraph</strong> study
-          coach backed by a <strong>Bayesian Knowledge Tracing</strong> model
-          that finds the root cause of your misses and recommends what to play
-          next.
-        </li>
-        <li>
-          Stored every guess in <strong>TimescaleDB</strong> hypertables, with
-          continuous aggregates powering the leaderboards, activity heatmap,
-          and a shared Daily Dive puzzle.
+          Engineered a server-authoritative game engine with typo-tolerant SQL answer matching, streaming every guess
+          into a <strong>TimescaleDB</strong> hypertable that drives real-time leaderboards through continuous
+          aggregates.
         </li>
       </ul>
     ),
     image: "/thumbs/syllabyss.webp",
-    stack: [
-      "TypeScript",
-      "Next.js",
-      "React",
-      "Tailwind CSS",
-      "three.js",
-      "LangGraph",
-      "Gemini",
-      "Claude",
-      "PostgreSQL",
-      "TimescaleDB",
-      "Clerk",
-    ],
+    stack: ["TypeScript", "Next.js", "PostgreSQL", "TimescaleDB", "LangGraph", "Clerk", "Docker"],
     live: "https://syllabyss.tech",
     github: "https://github.com/aaf1007/Syllabyss",
     inProgress: false,
@@ -573,10 +614,170 @@ export const projects: Project[] = [
     contextIcon: "/stormhacks.webp",
     tint: "#dce4f3",
   },
+  {
+    title: "Loopy",
+    featured: true,
+    shortDescription:
+      "The calm control room for running Claude Code, Codex, Cursor, and ACP coding agents in parallel.",
+    summary:
+      "The calm control room for your coding agents. Runs Claude Code, Codex, Cursor, OpenCode, Antigravity, and ACP agents side by side across projects with isolated Git worktrees, inline diff review, PR workflows, and direct cross-machine pairing. I’m building Loopy in the open as an AI-native developer workspace.",
+    description: (
+      <ul className="space-y-1 pl-5 list-disc">
+        <li>
+          Runs parallel coding agents (Claude Code, Codex, Cursor, OpenCode, Antigravity, and ACP agents) across every
+          project in one quiet workspace with isolated Git worktrees.
+        </li>
+        <li>
+          Supports inline diff review, commit/PR flows, and cross-machine pairing over local networks or Tailscale.
+        </li>
+      </ul>
+    ),
+    image: "/thumbs/loopy.png",
+    stack: ["TypeScript", "React", "Electron", "Node.js", "Git Worktrees", "ACP"],
+    live: "https://www.buildloopy.dev/",
+    github: "https://github.com/aaf1007/loopy",
+    inProgress: true,
+    dates: "2026 – Present",
+    context: "Personal · In Progress",
+    contextIcon: "/loopy-logo.svg",
+    tint: "#0e0e0e",
+  },
 ];
 
-/** The home page's Projects section: these titles, in this order. */
-export const featured = ["Syllabyss", "Solar Calculator and Recommendation System", "BSCode", "SFU CareerConnect"];
+export const news: NewsItem[] = [
+  {
+    date: "Nov 2026",
+    featured: true,
+    body: (
+      <>
+        Building{" "}
+        <a href={links.loopy} target="_blank" rel="noopener noreferrer">
+          <strong>Loopy</strong>
+        </a>
+        , a calm control room for running parallel coding agents in Git worktrees, and open-sourcing my Claude Code
+        workflow skills in{" "}
+        <a href={links.antSkills} target="_blank" rel="noopener noreferrer">
+          ant-skills
+        </a>
+        .
+      </>
+    ),
+  },
+  {
+    date: "Oct 2026",
+    featured: true,
+    body: (
+      <>
+        Shipped <strong>Syllabyss</strong> at StormHacks 2026 — turns course notes into 6 study games backed by a
+        two-pass Gemini citation pipeline (98% verified citations) and TimescaleDB hypertables at{" "}
+        <a href="https://syllabyss.tech" target="_blank" rel="noopener noreferrer">
+          syllabyss.tech
+        </a>
+        .
+      </>
+    ),
+  },
+  {
+    date: "Sep 2026",
+    featured: true,
+    body: (
+      <>
+        Started at <strong>SAP</strong> in Vancouver as a software engineer intern — helped launch an AI documentation
+        workspace serving 20,000 API requests on day one and designed the pure event reducer behind its agent runs.
+      </>
+    ),
+  },
+  {
+    date: "Apr 2026",
+    featured: true,
+    body: (
+      <>
+        Won <strong>SFU Surge SillyHacks 2026</strong> with <Link to="/projects/bscode">BSCode</Link> and shipped the
+        Dockerized <strong>Solar Calculator &amp; Recommendation System</strong> acquired and deployed by{" "}
+        <strong>Xantrex Technology Inc.</strong>
+      </>
+    ),
+  },
+  {
+    date: "Mar 2026",
+    body: (
+      <>
+        Published <Link to="/projects/myprofessor">SFU MyProfessor</Link> to the Chrome Web Store and wrote up{" "}
+        <Link to="/projects/verifai">VerifAI</Link>, a right-click fact-checker using Groq and Gemini Search Grounding.
+      </>
+    ),
+  },
+  {
+    date: "Jan 2026",
+    body: (
+      <>
+        Launched <Link to="/projects/careerconnect">SFU CareerConnect</Link>, an AI internship matcher ranking live
+        postings against SFU coursework and resumes in under 15 seconds.
+      </>
+    ),
+  },
+  {
+    date: "Sep 2025",
+    body: (
+      <>
+        Volunteered as a Note Taker with SFU&rsquo;s Centre for Accessible Learning, served as Treasurer of the{" "}
+        <strong>SFU Foodie Club</strong>, and became Webmaster for <strong>Student Energy at SFU</strong>.
+      </>
+    ),
+  },
+];
+
+export const caseStudyEntries: { date: string; title: string; to: string; note: string }[] = [
+  {
+    date: "Apr 2026",
+    title: "BSCode — winning SillyHacks with a working Monaco + Gemini web IDE",
+    to: "/projects/bscode",
+    note: "SFU Surge SillyHacks 2026 Winner",
+  },
+  {
+    date: "Apr 2026",
+    title: "Comparative Diagnostic System — why recall beats accuracy in tumor classification",
+    to: "/projects/tumor-classifier",
+    note: "CMPT 310",
+  },
+  {
+    date: "Mar 2026",
+    title: "VerifAI — right-click fact-checking with Groq and Gemini Search Grounding",
+    to: "/projects/verifai",
+    note: "Chrome Extension + FastAPI",
+  },
+  {
+    date: "Mar 2026",
+    title: "SFU MyProfessor — injecting Rate My Professor context into SFU MySchedule",
+    to: "/projects/myprofessor",
+    note: "Chrome Web Store",
+  },
+  {
+    date: "Jan 2026",
+    title: "SFU CareerConnect — turning internship matching from a prompt into a pipeline",
+    to: "/projects/careerconnect",
+    note: "Next.js + MongoDB + Redis",
+  },
+];
+
+export const recruiterFaq: { q: string; a: string }[] = [
+  {
+    q: "When do you graduate?",
+    a: "Expected May 2028, with a B.S. in Data Science from Simon Fraser University (after completing two years of Computer Science at Douglas College).",
+  },
+  {
+    q: "What kind of roles are you looking for?",
+    a: "Software Engineering Intern / Co-op roles across full-stack, backend, developer tools, and applied AI / ML engineering — anywhere I can own features end-to-end and ship to real users.",
+  },
+  {
+    q: "What stack do you work in day to day?",
+    a: "TypeScript, Java, Python, Rust, React / Next.js, Vue.js + Pinia, Spring Boot, FastAPI, Tauri, PostgreSQL / TimescaleDB, MongoDB, Redis, Docker, and AI-native workflows with Claude Code, Codex, and Cursor.",
+  },
+  {
+    q: "Where are you based, and are you open to relocating?",
+    a: "Based in Vancouver, BC, and open to relocating across Canada or the US (or working remotely) for internships and co-op terms.",
+  },
+];
 
 /**
  * Captions for the photos page, keyed by the file's name in src/assets/gallery/.

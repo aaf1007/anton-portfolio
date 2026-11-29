@@ -1,185 +1,173 @@
-import { Gap, PageHead } from "@/components/site/Section";
-import { delay } from "@/lib/stagger";
-import { education, experience, projects } from "@/data/portfolio";
-import { Briefcase, ChevronDown, ExternalLink, GraduationCap, Trophy, type LucideIcon } from "lucide-react";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { education, experience, leadership, projects } from "@/data/portfolio";
 import { Link } from "react-router-dom";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
-
-/** One line in a group: an icon, a title and its meta; opens to its details when it has any. */
-function Row({
-  icon: Icon,
-  tone,
-  title,
-  meta,
-  href,
-  internal,
-  children,
-}: {
-  icon: LucideIcon;
-  tone?: string;
-  title: string;
-  meta?: string;
-  href?: string;
-  internal?: boolean;
-  children?: ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  const panel = useId();
-  const link =
-    href &&
-    (internal ? (
-      <Link to={href} className="s-xp-ext" aria-label={`Open ${title}`} onClick={(e) => e.stopPropagation()}>
-        <ExternalLink size={13} strokeWidth={1.8} />
-      </Link>
-    ) : (
-      <a href={href} {...ext} className="s-xp-ext" aria-label={`Open ${title}`} onClick={(e) => e.stopPropagation()}>
-        <ExternalLink size={13} strokeWidth={1.8} />
-      </a>
-    ));
-  return (
-    <div className="s-xp-row">
-      <div
-        className="s-xp-btn"
-        role={children ? "button" : undefined}
-        tabIndex={children ? 0 : undefined}
-        aria-expanded={children ? open : undefined}
-        aria-controls={children ? panel : undefined}
-        onClick={children ? () => setOpen((o) => !o) : undefined}
-        onKeyDown={
-          children
-            ? (e) => {
-                if (e.target !== e.currentTarget) return;
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setOpen((o) => !o);
-                }
-              }
-            : undefined
-        }
-        style={{ cursor: children ? "pointer" : "default" }}
-      >
-        <Icon className="s-xp-icon" size={18} strokeWidth={1.8} style={tone ? ({ "--tone": tone } as CSSProperties) : undefined} />
-        <span>
-          <span className="s-xp-title">{title}</span>
-          {meta && <span className="s-xp-meta">{meta}</span>}
-          {link}
-        </span>
-        {children && <ChevronDown className="s-xp-chev" size={18} strokeWidth={1.8} />}
-      </div>
-      {children && (
-        <div id={panel} className={open ? "s-xp-panel is-open" : "s-xp-panel"} inert={!open}>
-          <div>{children}</div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Group({ name, logo, url, children }: { name: string; logo?: string; url?: string; children: ReactNode }) {
-  const heading = (
-    <>
-      {logo && <img src={logo} alt="" aria-hidden />}
-      <h2>{name}</h2>
-    </>
-  );
-  return (
-    <div className="s-xp-group">
-      {url ? (
-        <a href={url} {...ext} className="s-xp-org">
-          {heading}
-        </a>
-      ) : (
-        <div className="s-xp-org">{heading}</div>
-      )}
-      {children}
-    </div>
-  );
-}
-
-const Label = ({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) => (
-  <p className="s-xp-label">
-    <Icon size={15} strokeWidth={1.8} aria-hidden />
-    {children}
-  </p>
-);
-
 const hackathons = [...projects].reverse().filter((p) => /hack/i.test(p.context));
 
 export default function ExperiencePage() {
   return (
-    <>
-      <PageHead
-        title="Experience"
-        lede="Where I've worked, studied and competed: shipping at SAP, data science at SFU, and building things against the clock at hackathons."
-      />
-      <Gap />
-      <div className="s-xp s-in" style={delay(2)}>
-        {experience.length > 0 && (
-          <>
-            <Label icon={Briefcase}>Work</Label>
-            {experience.map((job) => (
-              <Group key={`${job.org}-${job.dates}`} name={job.org} logo={job.logo} url={job.url}>
-                <Row icon={Briefcase} tone="var(--s-live)" title={job.role} meta={`${job.dates} · ${job.location}`}>
-                  <ul className="s-xp-points">
-                    {job.points.map((pt) => (
-                      <li key={pt}>{pt}</li>
-                    ))}
-                    <li className="s-xp-tagrow">
-                      <ul className="s-tags">
-                        {job.stack.map((t) => (
-                          <li key={t} className="s-tag" style={{ listStyle: "none" }}>
-                            {t}
-                          </li>
-                        ))}
-                      </ul>
-                    </li>
-                  </ul>
-                </Row>
-              </Group>
-            ))}
-          </>
-        )}
-
-        <Label icon={GraduationCap}>Education</Label>
-        {education.map((ed) => (
-          <Group key={ed.school} name={ed.school} logo={ed.logo} url={ed.url}>
-            <Row icon={GraduationCap} tone="#8e8eff" title={ed.program} meta={ed.note} />
-          </Group>
+    <div className="ink-prose">
+      <section aria-labelledby="xp-work">
+        <h2 id="xp-work" className="ink-label ink-label--first">
+          Experience
+        </h2>
+        {experience.map((job) => (
+          <div key={`${job.org}-${job.dates}`} className="ink-exp">
+            {job.logo && (
+              <img
+                className={job.logoBleed ? "ink-exp-logo ink-exp-logo--bleed" : "ink-exp-logo"}
+                src={job.logo}
+                alt=""
+                width={28}
+                height={28}
+                aria-hidden="true"
+              />
+            )}
+            <div className="ink-exp-body">
+              <div className="ink-exp-head">
+                {job.url ? (
+                  <a href={job.url} {...ext} className="ink-exp-org">
+                    {job.org}
+                  </a>
+                ) : (
+                  <span className="ink-exp-org">{job.org}</span>
+                )}
+                <span className="ink-exp-when">{job.dates}</span>
+              </div>
+              <div className="ink-exp-role">
+                {job.role}
+                {job.employmentType && <> &middot; {job.employmentType}</>}
+                {job.location && <> &middot; {job.location}</>}
+              </div>
+              {job.points.length > 0 && (
+                <ul className="ink-exp-points">
+                  {job.points.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         ))}
+      </section>
 
-        {hackathons.length > 0 && (
-          <>
-            <Label icon={Trophy}>Hackathons</Label>
-            {hackathons.map((p) => (
-              <Group key={p.title} name={p.context} logo={p.contextIcon}>
-                <Row
-                  icon={Trophy}
-                  tone={p.award ? "var(--s-ribbon)" : "var(--s-muted)"}
-                  title={p.title}
-                  meta={[p.award && `🏆 ${p.award}`, p.dates].filter(Boolean).join(" · ")}
-                  href={p.caseStudy ?? p.live ?? p.github}
-                  internal={!!p.caseStudy}
-                >
-                  <ul className="s-xp-points">
-                    <li>{p.shortDescription}</li>
-                    <li className="s-xp-tagrow">
-                      <ul className="s-tags">
-                        {p.stack.map((t) => (
-                          <li key={t} className="s-tag" style={{ listStyle: "none" }}>
-                            {t}
-                          </li>
-                        ))}
-                      </ul>
-                    </li>
-                  </ul>
-                </Row>
-              </Group>
-            ))}
-          </>
-        )}
-      </div>
-    </>
+      <section aria-labelledby="xp-lead">
+        <h2 id="xp-lead" className="ink-label">
+          Leadership
+        </h2>
+        {leadership.map((item) => (
+          <div key={`${item.org}-${item.dates}`} className="ink-exp">
+            {item.logo && (
+              <img
+                className="ink-exp-logo"
+                src={item.logo}
+                alt=""
+                width={28}
+                height={28}
+                aria-hidden="true"
+              />
+            )}
+            <div className="ink-exp-body">
+              <div className="ink-exp-head">
+                {item.url ? (
+                  <a href={item.url} {...ext} className="ink-exp-org">
+                    {item.org}
+                  </a>
+                ) : (
+                  <span className="ink-exp-org">{item.org}</span>
+                )}
+                <span className="ink-exp-when">{item.dates}</span>
+              </div>
+              <div className="ink-exp-role">
+                {item.role}
+                {item.location && <> &middot; {item.location}</>}
+              </div>
+              {item.points.length > 0 && (
+                <ul className="ink-exp-points">
+                  {item.points.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="xp-edu">
+        <h2 id="xp-edu" className="ink-label">
+          Education
+        </h2>
+        {education.map((ed) => (
+          <div key={ed.school} className="ink-exp">
+            {ed.logo && (
+              <img
+                className="ink-exp-logo"
+                src={ed.logo}
+                alt=""
+                width={28}
+                height={28}
+                aria-hidden="true"
+              />
+            )}
+            <div className="ink-exp-body">
+              <div className="ink-exp-head">
+                {ed.url ? (
+                  <a href={ed.url} {...ext} className="ink-exp-org">
+                    {ed.school}
+                  </a>
+                ) : (
+                  <span className="ink-exp-org">{ed.school}</span>
+                )}
+                {ed.note && <span className="ink-exp-when">{ed.note}</span>}
+              </div>
+              <div className="ink-exp-role">
+                {ed.program}
+                {ed.location ? ` · ${ed.location}` : ""}
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {hackathons.length > 0 && (
+        <section aria-labelledby="xp-hack">
+          <h2 id="xp-hack" className="ink-label">
+            Hackathons
+          </h2>
+          {hackathons.map((p) => (
+            <article key={p.title} className="ink-item">
+              <div className="ink-item-head">
+                <h3>
+                  {p.title}
+                  {p.award && <span className="ink-item-badge">&middot; {p.award}</span>}
+                </h3>
+                <span className="ink-item-meta">
+                  {p.context} &middot; {p.dates}
+                </span>
+              </div>
+              <p className="ink-item-desc">{p.summary}</p>
+              <p className="ink-item-links">
+                {p.caseStudy && (
+                  <Link to={p.caseStudy} className="ink-link-action">
+                    case study
+                  </Link>
+                )}
+                {p.live && (
+                  <a href={p.live} {...ext} className="ink-link-action">
+                    live
+                  </a>
+                )}
+                {p.github && (
+                  <a href={p.github} {...ext} className="ink-link-action">
+                    source
+                  </a>
+                )}
+              </p>
+            </article>
+          ))}
+        </section>
+      )}
+    </div>
   );
 }
