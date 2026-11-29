@@ -1,66 +1,45 @@
-import { profile } from "@/data/portfolio";
-import { Moon, Sun } from "lucide-react";
-import { useState } from "react";
+import ThemeToggle from "@/components/site/ThemeToggle";
+import { links, profile } from "@/data/portfolio";
 import { Link, NavLink } from "react-router-dom";
 
-const pages = [
-  { to: "/", label: "Home" },
+const navItems = [
   { to: "/projects", label: "Projects" },
-  { to: "/experience", label: "Experience" },
-  { to: "/photos", label: "Photos" },
+  { to: "/life", label: "Life" },
+  { to: "/recruiters", label: "For Recruiters" },
 ];
-
-type Theme = "dark" | "light";
-
-function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(() =>
-    document.documentElement.dataset.theme === "light" ? "light" : "dark",
-  );
-  const flip = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    const apply = () => {
-      document.documentElement.dataset.theme = next;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0f0e0e" : "#ffffff");
-      setTheme(next);
-    };
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      /* private mode: the choice just doesn't stick */
-    }
-    // a soft crossfade where the browser supports it
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(apply);
-    else apply();
-  };
-  return (
-    <button
-      type="button"
-      className="s-theme"
-      onClick={flip}
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-    >
-      {theme === "dark" ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
-    </button>
-  );
-}
 
 export default function Nav() {
   return (
-    <header className="s-nav s-rule-b">
-      <div className="s-nav-inner">
-        <Link to="/" className="s-logo" aria-label={`${profile.name}, home`}>
-          {profile.short}
+    <header className="ink-title">
+      <ThemeToggle />
+      <h1 className="ink-title-h1">
+        <Link to="/" className="ink-title-name">
+          {profile.name}
         </Link>
-        <nav aria-label="Main" className="s-links">
-          {pages.map((p) => (
-            <NavLink key={p.to} to={p.to} end={p.to === "/"} className="s-link">
-              {p.label}
-            </NavLink>
-          ))}
-          <ThemeToggle />
-        </nav>
-      </div>
+      </h1>
+      <nav aria-label="Main" className="ink-title-nav">
+        {navItems.map((item) => (
+          <NavLink key={item.to} to={item.to} className="ink-title-link">
+            {item.label}
+          </NavLink>
+        ))}
+        <a
+          href={links.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ink-title-link"
+        >
+          GitHub
+        </a>
+        <a
+          href={links.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ink-title-link"
+        >
+          LinkedIn
+        </a>
+      </nav>
     </header>
   );
 }

@@ -1,75 +1,34 @@
 @import "tailwindcss";
 
-/* Fonts load from Google Fonts in index.html: DM Sans, DM Mono, Inter, and
-   Newsreader (italic, display optical size) standing in for Editorial New. */
+/* Ink palette: near-black paper and warm off-white type by default;
+   light mode flips to warm paper with deep ink. Everything structural is a
+   hairline; nothing has a box or fill unless it earns one. */
 
 :root {
-  /* the palette, named as on the page it is modelled on */
-  --color-bg: #f7f7f5;
-  --color-label: #2d2d2d;
-  --color-text: #404040;
-  --color-ink: #1e1a15;
-  --color-muted: #5a5248;
-  --color-grey-text: #666666;
-  --color-grey-light: #8a8a8a;
-  --color-outline: #e9e9e9;
-  --color-shadow: #dedede;
-  --color-shadow-strong: #d5d5d5;
-  --color-blue-card: #c8d9f0;
-  --color-accent: #0066cc;
-  --color-blue-select: #0081f2;
-  --color-handle: #6080b0;
-  --color-sand-border: rgb(30 26 21 / 0.08);
-  --color-status-green: #22c55e;
-  --radius-card: 12px;
+  --ink-bg: #060606;
+  --ink-fg: #ededed;
+  --ink-muted: #a3a3a3;
+  --ink-faint: rgba(255, 255, 255, 0.42);
+  --ink-rule: rgba(255, 255, 255, 0.12);
+  --ink-stroke: rgba(255, 255, 255, 0.09);
+  --ink-panel: #0e0e0e;
+  --ink-overlay: rgba(6, 6, 6, 0.9);
+  --ink-font: "Inter", -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ink-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ink-measure: 672px;
+  color-scheme: dark;
+}
 
-  /* the ground: a grey sheet under two blurred near-white ones */
-  --ombre-from: #e4e4e0;
-  --ombre-halo: #f0f0ee;
-  --grid-color: #efefec;
-
-  --font-serif: "Newsreader", Georgia, serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "DM Mono", "Courier New", monospace;
-  --font-ui: Inter, "DM Sans", system-ui, sans-serif;
-
-  /* older names still used by a few components */
-  --ink: var(--color-ink);
-  --ink-display: var(--color-label);
-  --ink-body: var(--color-text);
-  --ink-soft: var(--color-grey-text);
-  --ink-faint: var(--color-grey-light);
-  --paper: var(--ombre-from);
-  --card: #ffffff;
-  --blue: var(--color-blue-select);
-  --link: var(--color-handle);
-  --line: rgb(30 26 21 / 0.09);
+:root[data-theme="light"] {
+  --ink-bg: #fbfaf8;
+  --ink-fg: #16171a;
+  --ink-muted: rgba(22, 23, 26, 0.68);
+  --ink-faint: rgba(22, 23, 26, 0.42);
+  --ink-rule: rgba(22, 23, 26, 0.14);
+  --ink-stroke: rgba(0, 0, 0, 0.1);
+  --ink-panel: rgba(22, 23, 26, 0.03);
+  --ink-overlay: rgba(251, 250, 248, 0.92);
   color-scheme: light;
-}
-
-@media (min-width: 1920px) {
-  :root {
-    --radius-card: 14px;
-  }
-}
-
-@theme inline {
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-ink-display: var(--ink-display);
-  --color-ink-body: var(--ink-body);
-  --color-ink-soft: var(--ink-soft);
-  --color-ink-faint: var(--ink-faint);
-  --color-link: var(--link);
-  --color-line: var(--line);
-  --color-card: var(--card);
-  --color-blue: var(--blue);
-  --color-accent: var(--color-accent);
-  --color-muted: var(--color-muted);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-  --font-ui: var(--font-ui);
 }
 
 @layer base {
@@ -79,210 +38,51 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    border-color: var(--line);
   }
+
   html {
     -webkit-text-size-adjust: 100%;
-    line-height: normal;
-    scrollbar-width: none;
+    background-color: var(--ink-bg);
   }
-  html::-webkit-scrollbar {
-    display: none;
-  }
+
   body {
-    font-family: var(--font-sans);
-    color: var(--color-ink);
-    background-color: var(--ombre-from);
+    font-family: var(--ink-font);
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--ink-fg);
+    background-color: var(--ink-bg);
     min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
-  /* two blurred sheets over the grey ground: a halo 60px past every edge, then the paper */
-  body::before,
-  body::after {
-    content: "";
-    position: fixed;
-    z-index: -5;
-    pointer-events: none;
-  }
-  body::before {
-    inset: -60px;
-    border-radius: 60px;
-    background: var(--ombre-halo);
-    filter: blur(90px);
-  }
-  body::after {
-    inset: 0;
-    background: var(--color-bg);
-    filter: blur(60px);
-  }
+
   a {
-    color: inherit;
-    text-decoration: none;
+    color: var(--ink-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--ink-rule);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
   }
+
+  a:hover {
+    color: var(--ink-fg);
+    text-decoration-color: var(--ink-fg);
+  }
+
   button {
     font: inherit;
     color: inherit;
   }
+
   img,
   video {
     -webkit-user-drag: none;
   }
+
   ::selection {
-    background: var(--color-blue-select);
-    color: white;
-  }
-}
-
-/* --------------------------------------------------------------- the ground */
-.ground-grid,
-.film-grain {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-/* film under the grid (grid over grain) */
-.film-grain {
-  z-index: -3;
-  mix-blend-mode: overlay;
-  opacity: 0.3;
-  image-rendering: pixelated;
-}
-.ground-grid {
-  z-index: -2;
-}
-@media (pointer: coarse) {
-  .film-grain {
-    display: none;
-  }
-}
-
-/* ------------------------------------------------------------ shared bits */
-.handle {
-  color: var(--color-handle);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-.handle:hover,
-.handle:focus-visible {
-  color: var(--color-accent);
-}
-.handle:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
-
-/* status badges: shipped / building / live / award */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 4px 11px;
-  line-height: 1.4;
-  white-space: nowrap;
-  border-radius: 100px;
-  border: 0.5px solid var(--color-outline);
-  background: rgb(255 255 255 / 0.85);
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
-  color: var(--color-muted);
-}
-.badge--award {
-  position: relative;
-  overflow: hidden;
-  gap: 6px;
-}
-.badge--award::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 120%;
-  height: 100%;
-  background: linear-gradient(120deg, transparent 20%, rgb(255 215 0 / 0.08) 38%, rgb(255 255 255 / 0.3) 50%, rgb(255 215 0 / 0.08) 62%, transparent 80%);
-  animation: badge-shimmer 9s ease-in-out infinite;
-}
-@keyframes badge-shimmer {
-  0% {
-    left: -100%;
-  }
-  30%,
-  to {
-    left: 120%;
-  }
-}
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: var(--color-status-green);
-  animation: shipped-pulse 2.2s ease-in-out infinite;
-}
-.status-dot--building {
-  background: #fbbf24;
-  animation-name: building-pulse;
-}
-@keyframes shipped-pulse {
-  0%,
-  to {
-    box-shadow: 0 0 4px #22c55e, 0 0 7px #22c55e8c, 0 0 12px #22c55e40;
-  }
-  50% {
-    box-shadow: 0 0 6px #22c55e, 0 0 13px #22c55ee6, 0 0 21px #22c55e80;
-  }
-}
-@keyframes building-pulse {
-  0%,
-  to {
-    box-shadow: 0 0 3px #fbbf24, 0 0 5px #fbbf2466, 0 0 9px #fbbf242e;
-  }
-  50% {
-    box-shadow: 0 0 5px #fbbf24, 0 0 10px #fbbf24a6, 0 0 16px #fbbf2459;
-  }
-}
-
-/* a .txt card: the bio facts on profile */
-.txt-card {
-  background: #fff;
-  border: 1px solid rgb(0 0 0 / 0.07);
-  border-radius: var(--radius-card);
-  position: relative;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-.txt-card:hover {
-  border-color: #a8b8d8;
-}
-
-/* pixel-raster headings (see lib/raster.ts): the canvas sits over transparent text */
-.raster-host {
-  position: relative;
-}
-.is-rastered,
-.is-rastered * {
-  color: transparent !important;
-}
-.raster-canvas {
-  position: absolute;
-  pointer-events: none;
-  image-rendering: pixelated;
-}
-
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  /* none, not translateY(0): a held transform would trap position: fixed children */
-  to {
-    opacity: 1;
-    transform: none;
+    background: var(--ink-fg);
+    color: var(--ink-bg);
   }
 }
 

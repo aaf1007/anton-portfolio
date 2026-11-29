@@ -1,160 +1,237 @@
-import GitHubActivity from "@/components/site/GitHubActivity";
-import HomeExperience from "@/components/site/HomeExperience";
-import HomePhotos from "@/components/site/HomePhotos";
-import { ProjectGrid } from "@/components/site/ProjectCard";
-import RoleCycle from "@/components/site/RoleCycle";
-import { Gap, Section } from "@/components/site/Section";
-import { delay } from "@/lib/stagger";
-import TechStack from "@/components/site/TechStack";
-import { about, featured, links, profile, projects } from "@/data/portfolio";
-import { ArrowUpRight, Paperclip } from "lucide-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import DemoModal from "@/components/site/DemoModal";
+import HighFive from "@/components/site/HighFive";
+import ProjectItem from "@/components/site/ProjectItem";
+import {
+  caseStudyEntries,
+  education,
+  experience,
+  introBio,
+  leadership,
+  links,
+  news,
+  profile,
+  projects,
+  type Experience,
+  type Project,
+} from "@/data/portfolio";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
-const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
-const latest = featured.flatMap((title) => projects.filter((p) => p.title === title));
-const ghUser = links.github.replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
+const featuredProjects = [...projects].reverse().filter((p) => p.featured);
 
-const initials = profile.name
-  .split(" ")
-  .map((w) => w[0])
-  .join("");
-
-function Banner() {
-  // until the file is in public/, the placeholder holds its place
-  const [missing, setMissing] = useState(!profile.banner);
-  return missing ? (
-    <div className="s-banner-media s-placeholder">banner image · 1600 × 420</div>
-  ) : (
-    <img className="s-banner-media" src={profile.banner} alt="" onError={() => setMissing(true)} />
-  );
-}
-
-function Identity() {
+function ExperienceEntry({ job }: { job: Experience }) {
   return (
-    <>
-      <div className="s-banner s-rule-b s-in">
-        <Banner />
-      </div>
-      <div className="s-id s-rule-b s-in" style={delay(1)}>
-        <div className="s-avatar">
-          {profile.avatar ? (
-            <img src={profile.avatar} alt={profile.name} />
+    <div className="ink-exp">
+      {job.logo && (
+        <img
+          className={job.logoBleed ? "ink-exp-logo ink-exp-logo--bleed" : "ink-exp-logo"}
+          src={job.logo}
+          alt=""
+          width={28}
+          height={28}
+          aria-hidden="true"
+        />
+      )}
+      <div className="ink-exp-body">
+        <div className="ink-exp-head">
+          {job.url ? (
+            <a
+              href={job.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ink-exp-org"
+            >
+              {job.org}
+            </a>
           ) : (
-            <div className="s-placeholder" role="img" aria-label={profile.name}>
-              {initials}
-            </div>
+            <span className="ink-exp-org">{job.org}</span>
           )}
+          <span className="ink-exp-when">{job.dates}</span>
         </div>
-        <div className="s-id-text">
-          <svg className="s-id-mark" width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-            <circle cx="7" cy="7" r="5.75" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M7 1.25a5.75 5.75 0 0 0 0 11.5z" fill="currentColor" />
-          </svg>
-          <h1 className="s-name">{profile.name}</h1>
-          <RoleCycle roles={profile.roles} />
-          <p className="s-loc">{profile.location}</p>
+        <div className="ink-exp-role">
+          {job.role}
+          {job.employmentType && <> &middot; {job.employmentType}</>}
+          {job.location && <> &middot; {job.location}</>}
         </div>
+        {job.points.length > 0 && (
+          <ul className="ink-exp-points">
+            {job.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        )}
       </div>
-    </>
-  );
-}
-
-const contacts: { label: string; href: string; icon: ReactNode; internal?: boolean }[] = [
-  { label: "GitHub", href: links.github, icon: <FaGithub size={18} /> },
-  { label: "LinkedIn", href: links.linkedin, icon: <FaLinkedinIn size={17} /> },
-  { label: "Resume", href: links.resume, icon: <Paperclip size={17} strokeWidth={1.8} />, internal: true },
-];
-
-function Contact() {
-  return (
-    <ul className="s-contact" style={{ "--n": contacts.length } as CSSProperties}>
-      {contacts.map(({ label, href, icon, internal }) => {
-        const inner = (
-          <>
-            <span className="s-contact-icon">{icon}</span>
-            {label}
-            <ArrowUpRight className="s-contact-arrow" size={15} strokeWidth={1.8} />
-          </>
-        );
-        return (
-          <li key={label}>
-            {internal ? (
-              <Link to={href}>{inner}</Link>
-            ) : (
-              <a href={href} {...ext}>
-                {inner}
-              </a>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    </div>
   );
 }
 
 export default function HomePage() {
+  const [demoProject, setDemoProject] = useState<Project | null>(null);
+
   return (
     <>
-      <Identity />
-      <Gap />
-      <Section title="About" order={2}>
-        <ul className="s-about">
-          {about.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ul>
-      </Section>
-      <Gap />
-      <Section title="Contact" order={3} bodyClass="">
-        <Contact />
-      </Section>
-      <Gap />
-      <Section
-        title="Experience"
-        order={4}
-        bodyClass=""
-        aside={
-          <Link to="/experience" className="s-more">
-            View all <ArrowUpRight size={14} strokeWidth={1.8} />
-          </Link>
-        }
-      >
-        <HomeExperience />
-      </Section>
-      <Gap />
-      <Section
-        title="Projects"
-        order={5}
-        bodyClass=""
-        aside={
-          <Link to="/projects" className="s-more">
-            View all <ArrowUpRight size={14} strokeWidth={1.8} />
-          </Link>
-        }
-      >
-        <ProjectGrid projects={latest} />
-      </Section>
-      <Gap />
-      <Section
-        title="Photos"
-        order={6}
-        bodyClass=""
-        aside={
-          <Link to="/photos" className="s-more">
-            View all <ArrowUpRight size={14} strokeWidth={1.8} />
-          </Link>
-        }
-      >
-        <HomePhotos />
-      </Section>
-      <Gap />
-      <TechStack order={7} />
-      <Gap />
-      <Section title="GitHub Activity" order={8}>
-        <GitHubActivity user={ghUser} />
-      </Section>
+      <div className="home-layout">
+        <div className="home-main">
+          <div className="ink-prose">
+            <p className="ink-intro">{introBio}</p>
+            <p className="ink-status">
+              <span className="ink-status-dot" aria-hidden="true" />
+              <span>{profile.status}</span>
+            </p>
+            <HighFive />
+          </div>
+
+          <section aria-labelledby="sec-experience">
+            <h2 id="sec-experience" className="ink-label">
+              Experience
+            </h2>
+            {experience.map((job) => (
+              <ExperienceEntry key={`${job.org}-${job.dates}`} job={job} />
+            ))}
+          </section>
+
+          <section aria-labelledby="sec-leadership">
+            <h2 id="sec-leadership" className="ink-label">
+              Leadership
+            </h2>
+            {leadership.map((item) => (
+              <ExperienceEntry key={`${item.org}-${item.dates}`} job={item} />
+            ))}
+          </section>
+
+          <section aria-labelledby="sec-education">
+            <h2 id="sec-education" className="ink-label">
+              Education
+            </h2>
+            {education.map((ed) => (
+              <div key={ed.school} className="ink-exp">
+                {ed.logo && (
+                  <img
+                    className="ink-exp-logo"
+                    src={ed.logo}
+                    alt=""
+                    width={28}
+                    height={28}
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="ink-exp-body">
+                  <div className="ink-exp-head">
+                    {ed.url ? (
+                      <a
+                        href={ed.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ink-exp-org"
+                      >
+                        {ed.school}
+                      </a>
+                    ) : (
+                      <span className="ink-exp-org">{ed.school}</span>
+                    )}
+                    {ed.note && <span className="ink-exp-when">{ed.note}</span>}
+                  </div>
+                  <div className="ink-exp-role">
+                    {ed.program}
+                    {ed.location ? ` · ${ed.location}` : ""}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </section>
+
+          <section aria-labelledby="sec-projects">
+            <div className="ink-label-row">
+              <h2 id="sec-projects" className="ink-label">
+                Projects
+              </h2>
+              <Link to="/projects" className="ink-label-more">
+                all {projects.length} projects &rarr;
+              </Link>
+            </div>
+            {featuredProjects.map((project) => (
+              <ProjectItem
+                key={project.title}
+                project={project}
+                onOpenDemo={setDemoProject}
+              />
+            ))}
+          </section>
+
+          <section aria-labelledby="sec-ai-workflow">
+            <h2 id="sec-ai-workflow" className="ink-label">
+              AI Workflow
+            </h2>
+            <article className="ink-item">
+              <div className="ink-item-head">
+                <h3>ant-skills</h3>
+                <span className="ink-item-meta">Claude Code Skills</span>
+              </div>
+              <div className="ink-tags">
+                <span className="ink-tag">Claude Code</span>
+                <span className="ink-tag">component-scout</span>
+                <span className="ink-tag">/ship-pr</span>
+                <span className="ink-tag">Workflow Automation</span>
+              </div>
+              <p className="ink-item-desc">
+                My open-source collection of Claude Code skills symlinked straight into{" "}
+                <code>~/.claude/skills/</code> — including <strong>component-scout</strong> (searches curated UI
+                libraries before building components by hand) and <strong>/ship-pr</strong> (commits, pushes, opens or
+                updates PRs, self-reviews the diff, and checks CI and review comments).
+              </p>
+              <p className="ink-item-links">
+                <a
+                  href={links.antSkills}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ink-link-action"
+                >
+                  github.com/aaf1007/ant-skills
+                </a>
+              </p>
+            </article>
+          </section>
+
+          <section aria-labelledby="sec-case-studies">
+            <h2 id="sec-case-studies" className="ink-label">
+              Case Studies
+            </h2>
+            <ul className="ink-posts">
+              {caseStudyEntries.map((entry) => (
+                <li key={entry.to}>
+                  <span className="ink-post-date">{entry.date}</span>
+                  <Link to={entry.to}>{entry.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <aside className="home-news" aria-labelledby="sec-news">
+          <h2 id="sec-news" className="ink-label ink-label--first">
+            Latest News
+          </h2>
+          <ul className="ink-news">
+            {news.map((item, i) => (
+              <li
+                key={`${item.date}-${i}`}
+                className={item.featured ? "ink-news-featured" : undefined}
+              >
+                <span className="ink-news-date">{item.date}</span>
+                <span className="ink-news-body">{item.body}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+
+      {demoProject?.video && (
+        <DemoModal
+          title={demoProject.title}
+          src={demoProject.video}
+          onClose={() => setDemoProject(null)}
+        />
+      )}
     </>
   );
 }
