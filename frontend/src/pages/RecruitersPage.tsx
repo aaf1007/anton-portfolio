@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { technologies, techPath } from "@/data/stack";
 import { experience, leadership, links, recruiterFaq, skillGroups } from "@/data/portfolio";
 import { Link } from "react-router-dom";
 
@@ -45,8 +47,8 @@ export default function RecruitersPage() {
             (multi-agent control room with isolated Git worktrees) and maintaining{" "}
             <a href={links.antSkills} {...ext}>
               ant-skills
-            </a>{" "}
-            (reusable Claude Code workflow skills like <code>component-scout</code> and <code>/ship-pr</code>).
+            </a>
+            , an open-source collection of agent skills for code review, PR automation, and guided walkthroughs.
           </p>
           <p>
             <strong>Full-stack &amp; backend engineering</strong>: pure event-reducer architecture and Spring Boot
@@ -134,7 +136,12 @@ export default function RecruitersPage() {
           {skillGroups.map((group) => (
             <div key={group.label} className="ink-skills-row">
               <span className="ink-skills-cat">{group.label}</span>
-              <span className="ink-skills-vals">{group.items.join(" · ")}</span>
+              <span className="ink-skills-vals">{group.items.map((item, index) => (
+                <Fragment key={item}>
+                  {index > 0 && " · "}
+                  {technologies.some(tag => tag.name === item) ? <Link to={techPath(item)}>{item}</Link> : item}
+                </Fragment>
+              ))}</span>
             </div>
           ))}
         </div>

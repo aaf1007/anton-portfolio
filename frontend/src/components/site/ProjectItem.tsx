@@ -1,3 +1,4 @@
+import { techPath } from "@/data/stack";
 import type { Project } from "@/data/portfolio";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -108,9 +109,7 @@ export default function ProjectItem({
 
       <div className="ink-tags">
         {project.stack.map((tag) => (
-          <span key={tag} className="ink-tag">
-            {tag}
-          </span>
+          <Link key={tag} to={techPath(tag)} className="ink-tag">{tag}</Link>
         ))}
       </div>
 

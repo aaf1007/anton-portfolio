@@ -1,5 +1,8 @@
 import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import GuestbookPage from "./pages/GuestbookPage";
+import LogPage from "./pages/LogPage";
+import NowPage from "./pages/NowPage";
 import Layout from "./Layout";
 import ExperiencePage from "./pages/ExperiencePage";
 import HomePage from "./pages/HomePage";
@@ -14,10 +17,15 @@ import TumorClassifierPage from "./pages/projects/TumorClassifierPage";
 import VerifAIPage from "./pages/projects/VerifAIPage";
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash, search } = useLocation();
   useEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) {
+      target.scrollIntoView();
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname]);
+  }, [pathname, hash, search]);
   return null;
 }
 
@@ -28,6 +36,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<HomePage />} />
+          <Route path="now" element={<NowPage />} />
+          <Route path="log/:slug?" element={<LogPage />} />
+          <Route path="guestbook" element={<GuestbookPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/verifai" element={<VerifAIPage />} />
           <Route path="projects/bscode" element={<BSCodePage />} />

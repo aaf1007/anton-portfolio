@@ -1,7 +1,13 @@
+import Activity from "@/components/site/Activity";
+import Presence from "@/components/site/Presence";
+import Stack from "@/components/site/Stack";
+import { log } from "@/data/log";
+import { BookOpen } from "lucide-react";
 import DemoModal from "@/components/site/DemoModal";
 import HighFive from "@/components/site/HighFive";
 import ProjectItem from "@/components/site/ProjectItem";
 import {
+  agentSkills,
   caseStudyEntries,
   education,
   experience,
@@ -78,7 +84,11 @@ export default function HomePage() {
               <span className="ink-status-dot" aria-hidden="true" />
               <span>{profile.status}</span>
             </p>
-            <HighFive />
+            <div className="home-actions">
+              <HighFive />
+              <Link to="/guestbook" className="guest-link"><BookOpen size={15} aria-hidden />guestbook</Link>
+              <Presence />
+            </div>
           </div>
 
           <section aria-labelledby="sec-experience">
@@ -140,6 +150,11 @@ export default function HomePage() {
             ))}
           </section>
 
+          <section aria-labelledby="sec-stack">
+            <h2 id="sec-stack" className="ink-label">Tech stack</h2>
+            <Stack />
+          </section>
+
           <section aria-labelledby="sec-projects">
             <div className="ink-label-row">
               <h2 id="sec-projects" className="ink-label">
@@ -164,21 +179,35 @@ export default function HomePage() {
             </h2>
             <article className="ink-item">
               <div className="ink-item-head">
-                <h3>ant-skills</h3>
-                <span className="ink-item-meta">Claude Code Skills</span>
+                <h3>
+                  <a href={links.loopy} target="_blank" rel="noopener noreferrer">
+                    Loopy
+                  </a>
+                </h3>
               </div>
-              <div className="ink-tags">
-                <span className="ink-tag">Claude Code</span>
-                <span className="ink-tag">component-scout</span>
-                <span className="ink-tag">/ship-pr</span>
-                <span className="ink-tag">Workflow Automation</span>
+              <p className="ink-item-desc">This is what I’m currently using to do all my development in.</p>
+            </article>
+            <article className="ink-item">
+              <div className="ink-item-head">
+                <h3>ant-skills</h3>
+                <span className="ink-item-meta">{agentSkills.length} agent skills</span>
               </div>
               <p className="ink-item-desc">
-                My open-source collection of Claude Code skills symlinked straight into{" "}
-                <code>~/.claude/skills/</code> — including <strong>component-scout</strong> (searches curated UI
-                libraries before building components by hand) and <strong>/ship-pr</strong> (commits, pushes, opens or
-                updates PRs, self-reviews the diff, and checks CI and review comments).
+                I built this open-source collection to share how I write, review, and learn from code.
+                The skills work with Claude Code, Codex, Cursor, and other agents that support the same format.
               </p>
+              <dl className="agent-skills">
+                {agentSkills.map(({ name, description }) => (
+                  <div key={name}>
+                    <dt>
+                      <a href={`${links.antSkills}/tree/main/skills/${name}`} target="_blank" rel="noopener noreferrer">
+                        {name}
+                      </a>
+                    </dt>
+                    <dd>{description}</dd>
+                  </div>
+                ))}
+              </dl>
               <p className="ink-item-links">
                 <a
                   href={links.antSkills}
@@ -212,6 +241,10 @@ export default function HomePage() {
             Latest News
           </h2>
           <ul className="ink-news">
+            <li className="ink-news-featured">
+              <span className="ink-news-date">{log[0].date} · <Link to="/log">Build log</Link></span>
+              <Link to={"/log/" + log[0].slug}>{log[0].title}</Link>
+            </li>
             {news.map((item, i) => (
               <li
                 key={`${item.date}-${i}`}
@@ -222,6 +255,7 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          <Activity compact />
         </aside>
       </div>
 
