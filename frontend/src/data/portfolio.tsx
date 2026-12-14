@@ -102,6 +102,16 @@ export const links = {
   resumePdf: "/resume.pdf",
 };
 
+export const agentSkills = [
+  { name: "init-taste", description: "Asks about coding tradeoffs and saves your preferences." },
+  { name: "taste", description: "Applies those preferences during design and code review." },
+  { name: "component-scout", description: "Searches my bookmarked UI libraries before building a component from scratch." },
+  { name: "unslop-code", description: "Simplifies a diff using the project’s conventions." },
+  { name: "ship-pr", description: "Checks the code, opens or updates a PR, then follows up on CI and review comments." },
+  { name: "ownership", description: "Walks you through a change and quizzes you again on what you missed." },
+  { name: "tutor", description: "Teaches a topic through questions, reviews, and a final test." },
+];
+
 export const profile: {
   name: string;
   short: string;
@@ -129,7 +139,7 @@ export const introBio: ReactNode = (
     </a>
     , always looking for ways to improve my engineering workflows — I even maintain my own{" "}
     <a href={links.antSkills} target="_blank" rel="noopener noreferrer">
-      Claude Code skills
+      open-source agent skills
     </a>
     . Right now I&rsquo;m a software engineer intern at{" "}
     <a href="https://www.sap.com/" target="_blank" rel="noopener noreferrer">
@@ -654,8 +664,8 @@ export const news: NewsItem[] = [
         <a href={links.loopy} target="_blank" rel="noopener noreferrer">
           <strong>Loopy</strong>
         </a>
-        , a calm control room for running parallel coding agents in Git worktrees, and open-sourcing my Claude Code
-        workflow skills in{" "}
+        , a calm control room for running parallel coding agents in Git worktrees, and open-sourcing my agent
+        skills in{" "}
         <a href={links.antSkills} target="_blank" rel="noopener noreferrer">
           ant-skills
         </a>

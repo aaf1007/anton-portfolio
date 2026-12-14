@@ -1,21 +1,48 @@
-import path from 'path'
-import { fileURLToPath } from 'url'
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import path from "path";
+import { fileURLToPath } from "url";
+import { defineConfig, loadEnv, type PreviewServer, type ViteDevServer } from "vite";
+import { mkdirSync } from "node:fs";
+import { homedir } from "node:os";
+import { community } from "./api/community";
+import github from "./api/github";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// https://vite.dev/config/
+function localApi(server: ViteDevServer | PreviewServer) {
+  const dir = path.join(homedir(), ".local", "share", "anton-portfolio");
+  mkdirSync(dir, { recursive: true });
+  const env = loadEnv(server.config.mode, __dirname, "GUESTBOOK_");
+  const local = community({
+    url: "file:" + path.join(dir, "community.db"),
+    adminKey: env.GUESTBOOK_ADMIN_KEY,
+  });
+  server.middlewares.use("/api/community", (req, res) => {
+    void local(req, res);
+  });
+  server.middlewares.use("/api/github", (req, res) => {
+    void github(req, res);
+  });
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "portfolio-api",
+      configureServer: localApi,
+      configurePreviewServer: localApi,
+    },
+  ],
   define: {
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
   },
   resolve: {
-    alias: { '@': path.resolve(__dirname, './src') },
+    alias: { "@": path.resolve(__dirname, "./src") },
   },
   server: {
     port: 4000,
   },
-})
+});

@@ -1,0 +1,38 @@
+export const log = [
+  {
+    slug: "loopy-relay",
+    date: "Dec 14, 2026",
+    title: "Moving the Loopy relay to Postgres",
+    project: "Loopy",
+    body: "I updated the Loopy Connect deployment to use an external PostgreSQL database. That separates the relay process from its storage, so the database can stay in place when I replace the service.",
+    url: "https://github.com/aaf1007/loopy/commit/41cb9592886f31055ac7783806ecbaf840627c05",
+    link: "View commit",
+  },
+  {
+    slug: "guided-walkthroughs",
+    date: "Dec 13, 2026",
+    title: "Going back to the code I couldn’t explain",
+    project: "ant-skills",
+    body: "I added guided code walkthroughs to my ownership skill. When I miss a quiz question, the walkthrough can take me back to the part I didn’t understand. That’s the bit I want to review before I ship.",
+    url: "https://github.com/aaf1007/ant-skills/commit/b28e6908c9bcef44922dc08be94ab5d94805736d",
+    link: "View commit",
+  },
+  {
+    slug: "portfolio-redesign",
+    date: "Nov 28, 2026",
+    title: "Making room for the writing",
+    project: "Portfolio",
+    body: "I moved the portfolio to a narrower reading column. On a laptop, updates sit beside my bio. On a phone, the same updates move below the main page so the text has room to breathe.",
+    url: "/",
+    link: "Home",
+  },
+  {
+    slug: "syllabyss-citations",
+    date: "Oct 2026",
+    title: "Checking the answers in Syllabyss",
+    project: "Syllabyss",
+    body: "At StormHacks we built six study games from uploaded course notes. We added a second pass to check the evidence behind the generated answers. It verified 98% of the citations.",
+    url: "https://syllabyss.tech",
+    link: "Try Syllabyss",
+  },
+];
