@@ -17,6 +17,9 @@ function localApi(server: ViteDevServer | PreviewServer) {
   const local = community({
     url: "file:" + path.join(dir, "community.db"),
     adminKey: env.GUESTBOOK_ADMIN_KEY,
+    origin: env.GUESTBOOK_ORIGIN ?? "http://localhost:" + (server.config.server.port ?? 4000),
+    clientId: env.GUESTBOOK_GITHUB_CLIENT_ID,
+    clientSecret: env.GUESTBOOK_GITHUB_CLIENT_SECRET,
   });
   server.middlewares.use("/api/community", (req, res) => {
     void local(req, res);

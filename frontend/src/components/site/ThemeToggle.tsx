@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import { readTheme, flipTheme, THEME_EVENT } from "@/lib/theme";
 
-export default function ThemeToggle({ className = "ink-theme-btn" }: { className?: string }) {
+export default function ThemeToggle() {
   const [theme, setTheme] = useState(readTheme);
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export default function ThemeToggle({ className = "ink-theme-btn" }: { className
   return (
     <button
       type="button"
-      className={className}
+      className="ink-theme-btn"
       onClick={flipTheme}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
     >

@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import GuestbookPage from "./pages/GuestbookPage";
-import LogPage from "./pages/LogPage";
-import NowPage from "./pages/NowPage";
 import Layout from "./Layout";
 import ExperiencePage from "./pages/ExperiencePage";
 import HomePage from "./pages/HomePage";
@@ -36,8 +34,6 @@ function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<HomePage />} />
-          <Route path="now" element={<NowPage />} />
-          <Route path="log/:slug?" element={<LogPage />} />
           <Route path="guestbook" element={<GuestbookPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/verifai" element={<VerifAIPage />} />

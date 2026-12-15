@@ -1,0 +1,122 @@
+import type { Client } from "@libsql/client";
+import { createHash, randomBytes } from "node:crypto";
+import type { IncomingMessage, ServerResponse } from "node:http";
+
+export type OwnerConfig = {
+  clientId?: string;
+  clientSecret?: string;
+  origin?: string;
+};
+
+const ownerId = 139613133; // aaf1007
+const reviewPage = "/guestbook?review";
+const sessionSeconds = 7 * 24 * 60 * 60;
+const randomToken = () => randomBytes(32).toString("base64url");
+const digest = (value: string) => createHash("sha256").update(value).digest("base64url");
+
+export function ownerAccess(config: OwnerConfig, req: IncomingMessage, res: ServerResponse) {
+  const origin = config.origin ?? "https://www.antonflorendo.ca";
+  const secure = origin.startsWith("https:");
+  const prefix = secure ? "__Host-" : "";
+  const url = new URL(req.url ?? "/", origin);
+  const auth = url.searchParams.get("auth");
+  const callback = origin + "/api/community?auth=callback";
+  const { clientId, clientSecret } = config;
+
+  function readCookie(name: string): string {
+    const key = prefix + name + "=";
+    return req.headers.cookie?.split(/;\s*/).find((part) => part.startsWith(key))?.slice(key.length) ?? "";
+  }
+
+  function cookie(name: string, value: string, seconds: number): string {
+    return `${prefix}${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure ? "; Secure" : ""}`;
+  }
+
+  function redirect(location: string, cookies: string[]): void {
+    res.writeHead(303, {
+      Location: location,
+      "Set-Cookie": cookies,
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+    });
+    res.end();
+  }
+
+  const sessionId = readCookie("guestbook-session");
+
+  async function signedIn(db: Client): Promise<boolean> {
+    if (!sessionId || !clientId || !clientSecret) return false;
+    const result = await db.execute({
+      sql: "SELECT 1 FROM owner_sessions WHERE id = ? AND expires > ?",
+      args: [digest(sessionId), Date.now()],
+    });
+    return result.rows.length === 1;
+  }
+
+  async function logout(db: Client): Promise<void> {
+    await db.execute({ sql: "DELETE FROM owner_sessions WHERE id = ?", args: [digest(sessionId)] });
+    res.setHeader("Set-Cookie", cookie("guestbook-session", "", 0));
+  }
+
+  async function authenticate(db: Client): Promise<void> {
+    const clearFlow = cookie("guestbook-login", "", 0);
+    const fail = () => redirect(reviewPage + "&error=signin", [clearFlow]);
+    if (!clientId || !clientSecret || req.headers.host !== new URL(origin).host) return fail();
+
+    if (auth === "login") {
+      const verifier = randomToken();
+      const state = randomToken();
+      const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: callback,
+        state,
+        code_challenge: digest(verifier),
+        code_challenge_method: "S256",
+        allow_signup: "false",
+      });
+      return redirect("https://github.com/login/oauth/authorize?" + params, [
+        cookie("guestbook-login", state + "." + verifier, 600),
+      ]);
+    }
+
+    const [state, verifier] = readCookie("guestbook-login").split(".");
+    const code = url.searchParams.get("code");
+    if (!state || !verifier || !code || url.searchParams.get("state") !== state) return fail();
+    try {
+      const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          code,
+          redirect_uri: callback,
+          code_verifier: verifier,
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!tokenResponse.ok) return fail();
+      const token = (await tokenResponse.json() as { access_token?: string }).access_token;
+      if (!token) return fail();
+      const profile = await fetch("https://api.github.com/user", {
+        headers: { Authorization: "Bearer " + token, "User-Agent": "anton-portfolio" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!profile.ok) return fail();
+      if ((await profile.json() as { id: number }).id !== ownerId) {
+        return redirect(reviewPage + "&error=denied", [clearFlow]);
+      }
+      const session = randomToken();
+      const now = Date.now();
+      await db.batch([
+        { sql: "DELETE FROM owner_sessions WHERE expires <= ? OR id = ?", args: [now, digest(sessionId)] },
+        { sql: "INSERT INTO owner_sessions (id, expires) VALUES (?, ?)", args: [digest(session), now + sessionSeconds * 1000] },
+      ], "write");
+      redirect(reviewPage, [clearFlow, cookie("guestbook-session", session, sessionSeconds)]);
+    } catch {
+      fail();
+    }
+  }
+
+  return { auth, origin, authenticate, signedIn, logout };
+}

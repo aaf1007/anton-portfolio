@@ -2,21 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { links, projects } from "@/data/portfolio";
-import { log } from "@/data/log";
 import { technologies, techPath } from "@/data/stack";
 import { flipTheme } from "@/lib/theme";
 
 const pages = [
   ["Home", "/"],
   ["Projects", "/projects"],
-  ["Now", "/now"],
-  ["Build log", "/log"],
+  ["Latest news", "/#sec-news"],
   ["Guestbook", "/guestbook"],
   ["Life", "/life"],
   ["For recruiters", "/recruiters"],
   ["Resume", "/resume"],
   ["Experience", "/experience"],
-  ["GitHub activity", "/now#activity"],
+  ["GitHub activity", "/#activity"],
 ];
 
 type Command = { label: string; group: string; to?: string; action?: "copy" | "theme"; keywords?: string };
@@ -36,12 +34,6 @@ const commands: Command[] = [
       to: p.caseStudy ?? p.live ?? p.github,
       keywords: p.stack.join(" "),
     })),
-  ...log.map((entry) => ({
-    label: entry.title,
-    group: "Build log",
-    to: "/log/" + entry.slug,
-    keywords: entry.project,
-  })),
   ...technologies.map(({ name }) => ({ label: name, group: "Tech stack", to: techPath(name) })),
 ];
 

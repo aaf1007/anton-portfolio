@@ -667,6 +667,10 @@ a.ink-exp-org:hover {
   margin-bottom: 0;
 }
 
+.news-toggle {
+  margin: 0.75rem 0 0 1.1rem;
+}
+
 .ink-news-date {
   font-size: 13px;
   color: var(--ink-faint);
@@ -1166,37 +1170,11 @@ a.ink-exp-org:hover {
   color: var(--ink-muted);
 }
 
-.ink-footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
 .ink-footer-copy {
   font-family: var(--ink-mono);
   font-size: 12px;
   line-height: 1.4;
   color: var(--ink-faint);
-}
-
-.ink-footer-theme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--ink-rule);
-  border-radius: 3px;
-  background: var(--ink-panel);
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.ink-footer-theme:hover {
-  color: var(--ink-fg);
-  border-color: var(--ink-faint);
 }
 
 .ink-footer-heading {
