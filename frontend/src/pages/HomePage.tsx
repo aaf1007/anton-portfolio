@@ -1,7 +1,6 @@
 import Activity from "@/components/site/Activity";
 import Presence from "@/components/site/Presence";
 import Stack from "@/components/site/Stack";
-import { log } from "@/data/log";
 import { BookOpen } from "lucide-react";
 import DemoModal from "@/components/site/DemoModal";
 import HighFive from "@/components/site/HighFive";
@@ -23,6 +22,7 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+const newsPreviewCount = 4;
 const featuredProjects = [...projects].reverse().filter((p) => p.featured);
 
 function ExperienceEntry({ job }: { job: Experience }) {
@@ -72,6 +72,7 @@ function ExperienceEntry({ job }: { job: Experience }) {
 }
 
 export default function HomePage() {
+  const [newsExpanded, setNewsExpanded] = useState(false);
   const [demoProject, setDemoProject] = useState<Project | null>(null);
 
   return (
@@ -240,12 +241,8 @@ export default function HomePage() {
           <h2 id="sec-news" className="ink-label ink-label--first">
             Latest News
           </h2>
-          <ul className="ink-news">
-            <li className="ink-news-featured">
-              <span className="ink-news-date">{log[0].date} · <Link to="/log">Build log</Link></span>
-              <Link to={"/log/" + log[0].slug}>{log[0].title}</Link>
-            </li>
-            {news.map((item, i) => (
+          <ul className="ink-news" id="news-list">
+            {(newsExpanded ? news : news.slice(0, newsPreviewCount)).map((item, i) => (
               <li
                 key={`${item.date}-${i}`}
                 className={item.featured ? "ink-news-featured" : undefined}
@@ -255,6 +252,17 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          {news.length > newsPreviewCount && (
+            <button
+              type="button"
+              className="ink-link-action news-toggle"
+              aria-expanded={newsExpanded}
+              aria-controls="news-list"
+              onClick={() => setNewsExpanded((expanded) => !expanded)}
+            >
+              {newsExpanded ? "View less" : "View more"}
+            </button>
+          )}
           <Activity compact />
         </aside>
       </div>

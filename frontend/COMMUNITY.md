@@ -12,18 +12,23 @@ For the hosted site, use `frontend` as the Vercel root and set these server-only
 | --- | --- |
 | TURSO_DATABASE_URL | URL of a dedicated Turso database |
 | TURSO_AUTH_TOKEN | Read and write token for that database |
-| GUESTBOOK_ADMIN_KEY | Private random key for the moderator |
+| GUESTBOOK_ADMIN_KEY | Random secret used to hash submission rate limits |
+| GUESTBOOK_GITHUB_CLIENT_ID | GitHub OAuth app client ID |
+| GUESTBOOK_GITHUB_CLIENT_SECRET | GitHub OAuth app client secret |
 
 Keep these values out of the browser bundle. Use separate storage for preview deployments if enabled. The first API request creates the tables. Without a database, presence stays hidden and the guestbook reports that it is unavailable.
 
-Open `/guestbook?review` and enter the key to approve or delete notes. Pending notes come first. Deleting a note is permanent. The public list shows up to 100 approved notes. The server limits submissions to one per minute per hashed network address. It stores the temporary hash separately from messages and removes expired limits on subsequent submissions.
+Register a GitHub OAuth app with homepage `https://www.antonflorendo.ca` and callback `https://www.antonflorendo.ca/api/community?auth=callback`. For local sign-in, use a separate app with callback `http://localhost:4000/api/community?auth=callback` and put its credentials in `.env.local`. Set `GUESTBOOK_ORIGIN` if using a different local origin. Public notes and presence work without GitHub credentials.
+
+Open `/guestbook?review` and sign in with GitHub to approve or delete notes. The server checks the numeric GitHub ID of @aaf1007. It discards the GitHub token after checking the profile and stores a hash of a random session ID in the database. Sign out to revoke the session, which otherwise expires after seven days. The old review key no longer grants access.
+
+Pending notes come first. Deleting a note is permanent. The public list shows up to 100 approved notes. The server limits submissions to one per minute per hashed network address. It stores the temporary hash separately from messages and removes expired limits on subsequent submissions.
 
 The live count estimates active browser sessions, including the current visitor. Visible pages refresh every 30 seconds. Tabs share a random ID through local storage. Old sessions expire after 75 seconds and are removed on the next heartbeat. The database does not keep navigation history.
 
 ## Content and tests
 
-- Edit `src/pages/NowPage.tsx` to refresh the personal update and its date.
-- Add dated entries to the start of `src/data/log.ts`. Keep existing slugs stable so links continue working.
+- Add updates to the start of the `news` array in `src/data/portfolio.tsx`. The homepage shows the first four by default.
 - Project filters come from each project's stack in `src/data/portfolio.tsx`.
 - `/api/github` uses the public GitHub contribution calendar and public commit search, cached for 15 minutes. Neither requires a token. If GitHub changes the calendar markup, check the parser fixture in `tests/community.test.mjs`.
 - Run `node --experimental-strip-types --test tests/community.test.mjs` on Node 22.13 or newer for isolated API tests.

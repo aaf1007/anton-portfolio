@@ -2,7 +2,9 @@ import { createClient, type Client } from "@libsql/client";
 import { createHmac, randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-type Config = { url?: string; authToken?: string; adminKey?: string };
+import { ownerAccess, type OwnerConfig } from "../server/owner.ts";
+
+type Config = OwnerConfig & { url?: string; authToken?: string; adminKey?: string };
 type Request = IncomingMessage & { body?: unknown };
 
 async function open(config: Config) {
@@ -10,6 +12,7 @@ async function open(config: Config) {
   const db = createClient({ url: config.url, authToken: config.authToken });
   await db.batch(
     [
+      "CREATE TABLE IF NOT EXISTS owner_sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
       "CREATE TABLE IF NOT EXISTS visitors (id TEXT PRIMARY KEY, seen INTEGER NOT NULL)",
       "CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, name TEXT, message TEXT, emoji TEXT, created INTEGER, approved INTEGER DEFAULT 0)",
       "CREATE TABLE IF NOT EXISTS cooldowns (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
@@ -38,8 +41,7 @@ export function community(config: Config) {
       res.end(JSON.stringify(value));
     }
     const invalid = () => send(400, { error: "Check your name and message. Links are disabled." });
-    const admin = !!config.adminKey && req.headers.authorization === `Bearer ${config.adminKey}`;
-    if (req.headers.authorization && !admin) return send(401, { error: "Invalid review key." });
+    const owner = ownerAccess(config, req, res);
     if (req.method !== "GET" && req.method !== "POST") return send(405, {});
     const now = Date.now();
     try {
@@ -48,6 +50,9 @@ export function community(config: Config) {
         throw error;
       }));
       if (req.method === "GET") {
+        if (owner.auth === "login" || owner.auth === "callback") return await owner.authenticate(db);
+        const admin = owner.auth === "review";
+        if (admin && !(await owner.signedIn(db))) return send(401, { error: "Sign in to review notes." });
         const result = await db.execute(`SELECT id,name,message,emoji,created,approved FROM notes
           ${admin ? "" : "WHERE approved = 1"} ORDER BY approved, created DESC LIMIT 100`);
         return send(200, result.rows);
@@ -71,8 +76,14 @@ export function community(config: Config) {
         );
         return send(200, results[2].rows[0]);
       }
+      if (["logout", "approve", "delete"].includes(data.action) && req.headers.origin !== owner.origin)
+        return send(403, { error: "Invalid origin." });
+      if (data.action === "logout") {
+        await owner.logout(db);
+        return send(200, { ok: true });
+      }
       if (data.action === "approve" || data.action === "delete") {
-        if (!admin) return send(401, { error: "Review key required." });
+        if (!(await owner.signedIn(db))) return send(401, { error: "Sign in to review notes." });
         if (typeof data.id !== "string") return invalid();
         const sql =
           data.action === "approve"
@@ -117,6 +128,8 @@ export function community(config: Config) {
 }
 
 export default community({
+  clientId: process.env.GUESTBOOK_GITHUB_CLIENT_ID,
+  clientSecret: process.env.GUESTBOOK_GITHUB_CLIENT_SECRET,
   url: process.env.TURSO_DATABASE_URL,
   authToken: process.env.TURSO_AUTH_TOKEN,
   adminKey: process.env.GUESTBOOK_ADMIN_KEY,

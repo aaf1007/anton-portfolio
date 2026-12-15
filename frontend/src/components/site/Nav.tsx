@@ -5,8 +5,6 @@ import { Link, NavLink } from "react-router-dom";
 
 const navItems = [
   { to: "/projects", label: "Projects" },
-  { to: "/now", label: "Now" },
-  { to: "/log", label: "Build log" },
   { to: "/life", label: "Life" },
   { to: "/recruiters", label: "For Recruiters" },
 ];

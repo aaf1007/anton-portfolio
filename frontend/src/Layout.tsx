@@ -1,6 +1,5 @@
 import Presence from "@/components/site/Presence";
 import Nav from "@/components/site/Nav";
-import ThemeToggle from "@/components/site/ThemeToggle";
 import { links, profile } from "@/data/portfolio";
 import "@/styles/site.css";
 import "@/styles/features.css";
@@ -44,10 +43,7 @@ export default function Layout() {
                 </p>
               </div>
               {!isHome && <Presence />}
-              <div className="ink-footer-bottom">
-                <p className="ink-footer-copy">&copy; {new Date().getFullYear()} {profile.name}</p>
-                <ThemeToggle className="ink-footer-theme" />
-              </div>
+              <p className="ink-footer-copy">&copy; {new Date().getFullYear()} {profile.name}</p>
             </div>
 
             <div className="ink-footer-col">
@@ -59,8 +55,6 @@ export default function Layout() {
                 <li>
                   <Link to="/projects">Projects</Link>
                 </li>
-                <li><Link to="/now">Now</Link></li>
-                <li><Link to="/log">Build log</Link></li>
                 <li><Link to="/guestbook">Guestbook</Link></li>
                 <li>
                   <Link to="/life">Life</Link>

@@ -96,6 +96,8 @@ export const links = {
   linkedin: "https://www.linkedin.com/in/antonflorendo/",
   github: "https://github.com/aaf1007",
   antSkills: "https://github.com/aaf1007/ant-skills",
+  sfuSimulator: "https://github.com/aaf1007/sfusimulator",
+  connect2: "https://github.com/aaf1007/connect2",
   loopy: "https://www.buildloopy.dev/",
   email: "antonflorendo7@gmail.com",
   resume: "/resume",
@@ -108,7 +110,7 @@ export const agentSkills = [
   { name: "component-scout", description: "Searches my bookmarked UI libraries before building a component from scratch." },
   { name: "unslop-code", description: "Simplifies a diff using the project’s conventions." },
   { name: "ship-pr", description: "Checks the code, opens or updates a PR, then follows up on CI and review comments." },
-  { name: "ownership", description: "Walks you through a change and quizzes you again on what you missed." },
+  { name: "ownership", description: "Makes sure every code shipped is owned and engineered." },
   { name: "tutor", description: "Teaches a topic through questions, reviews, and a final test." },
 ];
 
@@ -232,13 +234,7 @@ export const experience: Experience[] = [
     location: "Vancouver, BC",
     dates: "Sep 2026 – Present",
     current: true,
-    points: [
-      "Developing and enhancing SAP UACP's Content Management System, Dashboard, Help Portal, and UACP services.",
-      "Helped launch an AI documentation workspace that served 20,000 API requests on day one by shipping 30 features and fixes in 2 months, including 25 regression tests.",
-      "Designed a pure event reducer for AI agent runs (ordering, duplicate suppression, concurrent tool and sub-agent state, replay from history) and added 22 new tests using the LangChain and Spring Boot proxy to optimize and pin down the event schema.",
-      "Eliminated list corruption in documentation search, verified by 47 unit tests, by replacing a regex over raw HTML with a TreeWalker and Range algorithm that splits matches at block boundaries.",
-      "Designing a backend microservice for admin-managed portal categories and page layout, defining workflows, API contracts, and the data model ahead of implementation in Java with Spring Boot.",
-    ],
+    points: ["SAP User Assistance Content Platform"],
     stack: ["Java", "Spring Boot", "Vue 3", "Pinia", "LangChain", "Vitest"],
   },
   {
@@ -652,9 +648,66 @@ export const projects: Project[] = [
     contextIcon: "/loopy-logo.svg",
     tint: "#0e0e0e",
   },
+  {
+    title: "Connect2",
+    featured: true,
+    shortDescription: "A résumé editor for job applications.",
+    summary:
+      "I’m building Connect2 to help job seekers tailor a résumé to a job posting. The goal is to see which requirements your experience covers, review each edit, and export a PDF while keeping your original résumé intact.",
+    description: "Match experience from a private career profile to a job posting and review suggested résumé edits.",
+    stack: ["Next.js", "TypeScript", "FastAPI", "Python", "Supabase"],
+    image: "/thumbs/connect2.png",
+    github: links.connect2,
+    inProgress: true,
+    dates: "Dec 2026 – Present",
+    context: "Personal",
+    tint: "#193654",
+  },
+  {
+    title: "SFU Simulator",
+    featured: true,
+    shortDescription: "A 3D walk through SFU’s Burnaby campus.",
+    summary:
+      "Explore Simon Fraser University in your browser. Start by the reflecting pond in the Academic Quadrangle, walk into a lecture theatre, or search for a room and jump straight there.",
+    description: "A first-person tour of SFU’s Burnaby campus with searchable rooms and landmarks.",
+    stack: ["Three.js", "WebGL", "JavaScript", "Vite"],
+    image: "/thumbs/sfu-simulator.jpg",
+    video: "/sfu-simulator.mp4",
+    github: links.sfuSimulator,
+    inProgress: true,
+    dates: "Dec 2026 – Present",
+    context: "Personal",
+    tint: "#722333",
+  },
 ];
 
 export const news: NewsItem[] = [
+  {
+    date: "Dec 2026",
+    featured: true,
+    body: (
+      <>
+        I’m recreating SFU’s Burnaby campus in{" "}
+        <a href={links.sfuSimulator} target="_blank" rel="noopener noreferrer">
+          <strong>SFU Simulator</strong>
+        </a>
+        . You can walk from the AQ pond to the back row of a lecture theatre in your browser.
+      </>
+    ),
+  },
+  {
+    date: "Dec 2026",
+    featured: true,
+    body: (
+      <>
+        I’m building{" "}
+        <a href={links.connect2} target="_blank" rel="noopener noreferrer">
+          <strong>Connect2</strong>
+        </a>
+        {" "}to help job seekers tailor their résumé to each posting and review every edit before exporting a PDF.
+      </>
+    ),
+  },
   {
     date: "Nov 2026",
     featured: true,

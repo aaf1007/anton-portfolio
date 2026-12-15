@@ -1,17 +1,21 @@
+import { links } from "@/data/portfolio";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 const emoji = ["👋", "💚", "☕", "🏀", "🚀", "🌱"];
 type Note = { id: string; name: string; emoji: string; message: string; created: number; approved: number };
 
-async function request(key: string, body?: object) {
-  const response = await fetch("/api/community", {
+class SignInRequired extends Error {}
+
+async function request({ review = false, body }: { review?: boolean; body?: object } = {}) {
+  const response = await fetch(review ? "/api/community?auth=review" : "/api/community", {
     method: body ? "POST" : "GET",
-    headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) },
+    headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10000),
   });
   const value = await response.json();
+  if (response.status === 401) throw new SignInRequired(value.error);
   if (!response.ok) throw new Error(value.error || "Please try again later.");
   return value;
 }
@@ -23,7 +27,8 @@ export default function GuestbookPage() {
 }
 
 function Book({ review }: { review: boolean }) {
-  const [key, setKey] = useState("");
+  const [params] = useSearchParams();
+  const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState<Note[]>();
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -34,9 +39,8 @@ function Book({ review }: { review: boolean }) {
   const [preview, setPreview] = useState(false);
 
   useEffect(() => {
-    if (review && !key) return;
     let current = true;
-    request(review ? key : "")
+    request({ review })
       .then((data) => {
         if (current) {
           setNotes(data);
@@ -46,63 +50,90 @@ function Book({ review }: { review: boolean }) {
       .catch((err) => {
         if (current) {
           setNotes(undefined);
-          setKey("");
-          setError(err.message);
+          if (!(err instanceof SignInRequired)) setError(err.message);
         }
+      })
+      .finally(() => {
+        if (current) setLoading(false);
       });
     return () => {
       current = false;
     };
-  }, [review, key]);
+  }, [review]);
 
   async function submit(action: string, id?: string) {
     setBusy(true);
     setError("");
     try {
       if (action === "sign") {
-        await request("", { action, name, message, emoji: icon });
+        await request({ body: { action, name, message, emoji: icon } });
         setSent(true);
         setName("");
         setMessage("");
         setPreview(false);
       } else {
-        await request(key, { action, id });
-        setNotes(await request(key));
+        await request({ body: { action, id } });
+        if (action === "logout") setNotes(undefined);
+        else setNotes(await request({ review: true }));
       }
     } catch (err) {
+      if (err instanceof SignInRequired) setNotes(undefined);
       setError(err instanceof Error ? err.message : "Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
+  if (review && !notes) {
+    const loginError = params.get("error");
+    return (
+      <div className="ink-prose guestbook">
+        <h2 className="ink-label ink-label--first">Guestbook review</h2>
+        {loading ? <p role="status">Checking sign-in…</p> : (
+          <div className="note-form">
+            <p>Only @aaf1007 can review guestbook notes.</p>
+            {(error || loginError) && (
+              <p role="alert">
+                {error || (loginError === "denied"
+                  ? "That GitHub account doesn’t have access."
+                  : "GitHub sign-in didn’t finish. Please try again.")}
+              </p>
+            )}
+            <a className="note-submit" href="/api/community?auth=login">Sign in with GitHub</a>
+            <Link to="/guestbook" className="ink-link-action">Back to guestbook</Link>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (!review && !notes) {
+    return (
+      <div className="ink-prose guestbook">
+        <h2 className="ink-label ink-label--first">Guestbook</h2>
+        {error ? (
+          <p role="alert">
+            The guestbook is temporarily unavailable. <a href="/guestbook">Try again</a> or{" "}
+            <a href={`mailto:${links.email}`}>email me</a>.
+          </p>
+        ) : (
+          <p role="status">Loading notes…</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="ink-prose guestbook">
       <h2 className="ink-label ink-label--first">Guestbook</h2>
       {review ? (
-        <form
-          className="note-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setKey(String(new FormData(e.currentTarget).get("key")).trim());
-            e.currentTarget.reset();
-          }}
-        >
-          {key && notes ? (
-            <p>Reviewing as owner</p>
-          ) : (
-            <>
-              <label>
-                Review key
-                <input type="password" autoComplete="off" name="key" required />
-              </label>
-              <button className="ink-link-action">Review notes</button>
-            </>
-          )}
-          <Link to="/guestbook" className="ink-link-action">
-            Exit review
-          </Link>
-        </form>
+        <div className="ink-item-links">
+          <span>Signed in as @aaf1007</span>
+          <button className="ink-link-action" disabled={busy} onClick={() => submit("logout")}>
+            Sign out
+          </button>
+          <Link to="/guestbook" className="ink-link-action">Back to guestbook</Link>
+        </div>
       ) : sent ? (
         <p role="status">Thanks for stopping by! Your note is waiting for review.</p>
       ) : (
@@ -178,7 +209,7 @@ function Book({ review }: { review: boolean }) {
       )}
       {error && <p role="alert">{error}</p>}
       <h3 className="ink-label">{review ? "Review queue" : "Notes"}</h3>
-      {(!review || key) && !notes && !error && <p>Loading notes…</p>}
+
       {notes?.length === 0 && <p>No notes yet.</p>}
       {notes?.map((note) => (
         <article key={note.id} className="note">
@@ -189,7 +220,7 @@ function Book({ review }: { review: boolean }) {
             {new Date(note.created).toLocaleDateString("en-CA", { dateStyle: "medium" })}
           </span>
           <p>{note.message}</p>
-          {review && key && (
+          {review && (
             <div className="ink-item-links">
               {!note.approved && (
                 <button
@@ -213,6 +244,7 @@ function Book({ review }: { review: boolean }) {
           )}
         </article>
       ))}
+      {!review && <Link to="/guestbook?review" className="ink-link-action">Owner sign-in</Link>}
     </div>
   );
 }

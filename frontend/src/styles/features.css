@@ -186,28 +186,10 @@ body:has(.command-dialog[open]) {
   background: #35b378;
   box-shadow: 0 0 0 3px #35b3781f;
 }
-.now-heading {
-  margin-top: 0;
-  flex-wrap: wrap;
-}
-.journal-entry {
-  margin: 0 0 2.2rem;
-}
-.journal-entry h3 {
-  font-size: 18px;
-  letter-spacing: -0.025em;
-  font-weight: 550;
-  margin: 4px 0;
-}
-.journal-entry .ink-item-links,
 .detail-meta,
 .activity-caption {
   color: var(--ink-muted);
   font-size: 13px;
-}
-.journal-entry + .journal-entry {
-  border-top: 1px solid var(--ink-rule);
-  padding-top: 1.6rem;
 }
 
 /* Project index */
@@ -449,6 +431,11 @@ a.ink-tag:hover {
   font-size: 14px;
   cursor: pointer;
   border-radius: 5px;
+}
+.guestbook a.note-submit {
+  display: inline-block;
+  color: var(--ink-bg);
+  text-decoration: none;
 }
 .note-form .ink-link-action {
   margin-left: 12px;
