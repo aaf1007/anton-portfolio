@@ -213,19 +213,6 @@ export const education: Education[] = [
 // Newest first; professional experience from Anton_Florendo_2027.pdf.
 export const experience: Experience[] = [
   {
-    role: "Founder",
-    org: "Loopy",
-    logo: "/loopy-logo.svg",
-    logoBleed: true,
-    url: links.loopy,
-    dates: "Nov 2026 – Present",
-    current: true,
-    points: [
-      "Building an open-source workspace for running coding agents across projects, reviewing changes, and shipping work from one place.",
-    ],
-    stack: ["TypeScript", "React", "Electron", "Git Worktrees"],
-  },
-  {
     role: "Software Engineer",
     employmentType: "Internship",
     org: "SAP",
