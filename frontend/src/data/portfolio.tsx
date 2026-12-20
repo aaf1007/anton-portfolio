@@ -9,6 +9,7 @@ import {
   SiGit,
   SiGooglegemini,
   SiLanggraph,
+  SiModelcontextprotocol,
   SiNextdotjs,
   SiNodedotjs,
   SiPostgresql,
@@ -18,6 +19,7 @@ import {
   SiRust,
   SiScikitlearn,
   SiSpringboot,
+  SiSqlite,
   SiTailwindcss,
   SiTypescript,
   SiVercel,
@@ -96,6 +98,7 @@ export const links = {
   linkedin: "https://www.linkedin.com/in/antonflorendo/",
   github: "https://github.com/aaf1007",
   antSkills: "https://github.com/aaf1007/ant-skills",
+  splice: "https://github.com/aaf1007/splice",
   sfuSimulator: "https://github.com/aaf1007/sfusimulator",
   connect2: "https://github.com/aaf1007/connect2",
   loopy: "https://www.buildloopy.dev/",
@@ -105,12 +108,14 @@ export const links = {
 };
 
 export const agentSkills = [
+  { name: "catch-up", description: "Summarizes where a thread left off, what changed, and what’s still open." },
+  { name: "design-with-me", description: "Guides you through design decisions and tradeoffs before you start coding." },
   { name: "init-taste", description: "Asks about coding tradeoffs and saves your preferences." },
   { name: "taste", description: "Applies those preferences during design and code review." },
   { name: "component-scout", description: "Searches my bookmarked UI libraries before building a component from scratch." },
   { name: "unslop-code", description: "Simplifies a diff using the project’s conventions." },
   { name: "ship-pr", description: "Checks the code, opens or updates a PR, then follows up on CI and review comments." },
-  { name: "ownership", description: "Makes sure every code shipped is owned and engineered." },
+  { name: "ownership", description: "Walks you through a diff and quizzes you on what could break." },
   { name: "tutor", description: "Teaches a topic through questions, reviews, and a final test." },
 ];
 
@@ -280,6 +285,8 @@ export const skills: Skill[] = [
   { name: "Node.js", icon: SiNodedotjs, color: "#5FA04E", category: "Backend" },
   { name: "Spring Boot", icon: SiSpringboot, color: "#6DB33F", category: "Backend" },
   { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1", category: "Backend" },
+  { name: "SQLite", icon: SiSqlite, category: "Backend" },
+  { name: "MCP", icon: SiModelcontextprotocol, category: "AI / ML" },
   { name: "Scikit", icon: SiScikitlearn, color: "#F7931E", category: "AI / ML" },
   { name: "PyTorch", icon: SiPytorch, color: "#EE4C2C", category: "AI / ML" },
   { name: "LangGraph", icon: SiLanggraph, color: "#7FC8FF", category: "AI / ML" },
@@ -294,12 +301,12 @@ export const skillGroups: { label: string; items: string[] }[] = [
   { label: "Languages", items: ["Java", "TypeScript", "JavaScript", "Python", "Rust", "SQL"] },
   {
     label: "Frameworks",
-    items: ["React", "Next.js", "Vue.js", "Pinia", "Spring Boot", "Express.js", "Node.js", "FastAPI", "LangGraph", "Tauri"],
+    items: ["React", "Next.js", "Vue.js", "Pinia", "Spring Boot", "Express.js", "Node.js", "FastAPI", "LangGraph", "Tauri", "Electron", "Three.js", "FastMCP"],
   },
-  { label: "Databases", items: ["PostgreSQL", "TimescaleDB", "MongoDB", "Redis"] },
+  { label: "Databases", items: ["PostgreSQL", "TimescaleDB", "MongoDB", "Redis", "SQLite", "Supabase"] },
   {
     label: "AI & Tools",
-    items: ["Claude Code", "Codex", "Cursor", "Git", "GitHub Actions", "Docker", "Vitest", "Vite", "Jira", "Vercel"],
+    items: ["MCP", "Claude Code", "Codex", "Cursor", "Git", "GitHub Actions", "Docker", "Vitest", "Vite", "Jira", "Vercel"],
   },
 ];
 
@@ -378,7 +385,7 @@ export const projects: Project[] = [
     ),
     image: "/thumbs/sfucareer.webp",
     video: "/careerconnect.mp4",
-    stack: ["Next.js", "React", "Gemini", "MongoDB", "Redis", "Google OAuth"],
+    stack: ["Next.js", "React", "Gemini", "MongoDB", "Redis", "SQLite", "Supabase", "Google OAuth"],
     live: "https://sfu-careerconnect.vercel.app",
     github: "https://github.com/aaf1007/sfu-careerconnect",
     caseStudy: "/projects/careerconnect",
@@ -666,9 +673,36 @@ export const projects: Project[] = [
     context: "Personal",
     tint: "#722333",
   },
+  {
+    title: "Splice",
+    featured: true,
+    shortDescription: "Shared project memory for AI coding agents.",
+    summary:
+      "I built Splice so I can plan in ChatGPT, pick up the work in Codex or Claude Code, and bring the results back. The MCP server keeps a version history and asks me to approve changes to project decisions.",
+    description: "An MCP server for sharing project handoffs and reviewing proposed changes across AI clients.",
+    stack: ["Python", "MCP", "FastMCP", "SQLite", "OAuth", "Docker"],
+    github: links.splice,
+    inProgress: true,
+    dates: "Dec 2026 – Present",
+    context: "Personal",
+    tint: "#193654",
+  },
 ];
 
 export const news: NewsItem[] = [
+  {
+    date: "Dec 2026",
+    featured: true,
+    body: (
+      <>
+        I built{" "}
+        <a href={links.splice} target="_blank" rel="noopener noreferrer">
+          <strong>Splice</strong>
+        </a>{" "}
+        to share project decisions across AI chats. Now I can ask “Should we switch databases?” without the next agent assuming I said yes.
+      </>
+    ),
+  },
   {
     date: "Dec 2026",
     featured: true,
