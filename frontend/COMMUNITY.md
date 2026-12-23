@@ -15,6 +15,7 @@ For the hosted site, use `frontend` as the Vercel root and set these server-only
 | GUESTBOOK_ADMIN_KEY | Random secret used to hash submission rate limits |
 | GUESTBOOK_GITHUB_CLIENT_ID | GitHub OAuth app client ID |
 | GUESTBOOK_GITHUB_CLIENT_SECRET | GitHub OAuth app client secret |
+| BLOB_READ_WRITE_TOKEN | Set by Vercel when a public Blob store is connected; enables photo uploads |
 
 Keep these values out of the browser bundle. Use separate storage for preview deployments if enabled. The first API request creates the tables. Without a database, presence stays hidden and the guestbook reports that it is unavailable.
 
@@ -26,9 +27,17 @@ Pending notes come first. Deleting a note is permanent. The public list shows up
 
 The live count estimates active browser sessions, including the current visitor. Visible pages refresh every 30 seconds. Tabs share a random ID through local storage. Old sessions expire after 75 seconds and are removed on the next heartbeat. The database does not keep navigation history.
 
+## Life page uploads
+
+Open `/life?manage` and sign in with GitHub (the same owner session as guestbook review) to add or delete photos and videos without a deploy. Photos are resized in the browser to 2000px and saved as JPEG; HEIC works where the browser can read it (Safari). Videos up to 200 MB upload as they are; MP4 plays everywhere, while HEVC `.mov` files may not play in Chrome.
+
+Files go straight from the browser to Vercel Blob using a short-lived token from `/api/photos`, so they never pass through the function's 4.5 MB body limit. The photo list (URL, caption, date) lives in the `photos` table of the same Turso database, newest date first, and shows ahead of the bundled photos in `src/assets/gallery/`. Deleting removes both the row and the file.
+
+To turn uploads on, in Vercel open Storage, create a Blob store with public access and connect it to this project, then redeploy. To test uploads locally, run `vercel env pull .env.local` or copy `BLOB_READ_WRITE_TOKEN` into `.env.local`; local uploads go to that same store.
+
 ## Content and tests
 
 - Add updates to the start of the `news` array in `src/data/portfolio.tsx`. The homepage shows the first four by default.
 - Project filters come from each project's stack in `src/data/portfolio.tsx`.
 - `/api/github` uses the public GitHub contribution calendar and public commit search, cached for 15 minutes. Neither requires a token. If GitHub changes the calendar markup, check the parser fixture in `tests/community.test.mjs`.
-- Run `node --experimental-strip-types --test tests/community.test.mjs` on Node 22.13 or newer for isolated API tests.
+- Run `node --experimental-strip-types --test tests/*.test.mjs` on Node 22.13 or newer for isolated API tests.
