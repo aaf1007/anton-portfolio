@@ -432,7 +432,8 @@ a.ink-tag:hover {
   cursor: pointer;
   border-radius: 5px;
 }
-.guestbook a.note-submit {
+.guestbook a.note-submit,
+.life-manage a.note-submit {
   display: inline-block;
   color: var(--ink-bg);
   text-decoration: none;
@@ -440,7 +441,8 @@ a.ink-tag:hover {
 .note-form .ink-link-action {
   margin-left: 12px;
 }
-.guestbook :disabled {
+.guestbook :disabled,
+.life-manage :disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -456,7 +458,9 @@ a.ink-tag:hover {
 .note .detail-meta {
   margin-left: 8px;
 }
-.guestbook [role="alert"] {
+.guestbook [role="alert"],
+.life-manage [role="alert"],
+.ink-photo-intro[role="alert"] {
   color: #df715e;
 }
 
@@ -482,4 +486,69 @@ a.ink-tag:hover {
     grid-template-columns: 1fr;
     gap: 0.2rem;
   }
+}
+
+/* Life page uploads (/life?manage) */
+.life-manage {
+  margin: 0 0 2rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed var(--ink-rule);
+  border-radius: 6px;
+}
+.life-manage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+.life-manage .life-manage-pick input {
+  padding: 7px 10px;
+  font-size: 14px;
+}
+.life-manage-item {
+  padding: 10px 0;
+  border-top: 1px solid var(--ink-rule);
+}
+.life-manage-name {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.life-manage-fields {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.life-manage .life-manage-fields input {
+  margin: 6px 0 0;
+  font-size: 14px;
+  padding: 6px 10px;
+}
+.life-manage .life-manage-fields input[type="date"] {
+  width: auto;
+  flex: none;
+}
+.life-manage .life-manage-fields .ink-link-action {
+  margin: 6px 0 0;
+  flex: none;
+}
+.ink-photo-item {
+  position: relative;
+}
+.ink-photo-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 9px;
+  font: 12px/1.4 var(--ink-font);
+  color: #ededed;
+  background: rgba(6, 6, 6, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ink-photo-delete:hover,
+.ink-photo-delete:focus-visible {
+  background: #b4402e;
 }

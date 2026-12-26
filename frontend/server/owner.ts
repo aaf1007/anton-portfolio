@@ -9,7 +9,8 @@ export type OwnerConfig = {
 };
 
 const ownerId = 139613133; // aaf1007
-const reviewPage = "/guestbook?review";
+// Pages the owner can return to after signing in, named by ?next= on the login link.
+const pages: Record<string, string> = { review: "/guestbook?review", life: "/life?manage" };
 const sessionSeconds = 7 * 24 * 60 * 60;
 const randomToken = () => randomBytes(32).toString("base64url");
 const digest = (value: string) => createHash("sha256").update(value).digest("base64url");
@@ -60,26 +61,28 @@ export function ownerAccess(config: OwnerConfig, req: IncomingMessage, res: Serv
 
   async function authenticate(db: Client): Promise<void> {
     const clearFlow = cookie("guestbook-login", "", 0);
-    const fail = () => redirect(reviewPage + "&error=signin", [clearFlow]);
+    const [state, verifier, flowNext] = readCookie("guestbook-login").split(".");
+    const next = (auth === "login" ? url.searchParams.get("next") : flowNext) ?? "";
+    const page = Object.hasOwn(pages, next) ? pages[next] : pages.review;
+    const fail = () => redirect(page + "&error=signin", [clearFlow]);
     if (!clientId || !clientSecret || req.headers.host !== new URL(origin).host) return fail();
 
     if (auth === "login") {
-      const verifier = randomToken();
-      const state = randomToken();
+      const loginVerifier = randomToken();
+      const loginState = randomToken();
       const params = new URLSearchParams({
         client_id: clientId,
         redirect_uri: callback,
-        state,
-        code_challenge: digest(verifier),
+        state: loginState,
+        code_challenge: digest(loginVerifier),
         code_challenge_method: "S256",
         allow_signup: "false",
       });
       return redirect("https://github.com/login/oauth/authorize?" + params, [
-        cookie("guestbook-login", state + "." + verifier, 600),
+        cookie("guestbook-login", loginState + "." + loginVerifier + "." + (Object.hasOwn(pages, next) ? next : "review"), 600),
       ]);
     }
 
-    const [state, verifier] = readCookie("guestbook-login").split(".");
     const code = url.searchParams.get("code");
     if (!state || !verifier || !code || url.searchParams.get("state") !== state) return fail();
     try {
@@ -104,7 +107,7 @@ export function ownerAccess(config: OwnerConfig, req: IncomingMessage, res: Serv
       });
       if (!profile.ok) return fail();
       if ((await profile.json() as { id: number }).id !== ownerId) {
-        return redirect(reviewPage + "&error=denied", [clearFlow]);
+        return redirect(page + "&error=denied", [clearFlow]);
       }
       const session = randomToken();
       const now = Date.now();
@@ -112,7 +115,7 @@ export function ownerAccess(config: OwnerConfig, req: IncomingMessage, res: Serv
         { sql: "DELETE FROM owner_sessions WHERE expires <= ? OR id = ?", args: [now, digest(sessionId)] },
         { sql: "INSERT INTO owner_sessions (id, expires) VALUES (?, ?)", args: [digest(session), now + sessionSeconds * 1000] },
       ], "write");
-      redirect(reviewPage, [clearFlow, cookie("guestbook-session", session, sessionSeconds)]);
+      redirect(page, [clearFlow, cookie("guestbook-session", session, sessionSeconds)]);
     } catch {
       fail();
     }

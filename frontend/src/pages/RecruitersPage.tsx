@@ -19,11 +19,7 @@ export default function RecruitersPage() {
         <p className="ink-status">
           <span className="ink-status-dot" aria-hidden="true" />
           <span>
-            Currently interning as a Software Engineer at <strong>SAP</strong> in Vancouver and building{" "}
-            <a href={links.loopy} {...ext}>
-              Loopy
-            </a>
-            . Studying Data Science at <strong>SFU</strong>, graduating <strong>May 2028</strong>.
+            Currently interning as a Software Engineer at <strong>SAP</strong> in Vancouver. Studying Data Science at <strong>SFU</strong>, graduating <strong>May 2028</strong>.
           </span>
         </p>
       </section>
@@ -35,7 +31,7 @@ export default function RecruitersPage() {
         <p className="ink-recruiter-sub">Four areas I&rsquo;d love to contribute to, each backed by shipped work:</p>
         <div className="ink-target-list">
           <p>
-            <strong>Software Engineering Intern / Co-op roles</strong>: shipped 30 features and fixes in 2 months at{" "}
+            <strong>Software Engineering Intern / Co-op roles</strong>: shipped 40 features and fixes in 2 months at{" "}
             <strong>SAP</strong> to launch an AI documentation workspace serving 20,000 API requests on day one, backed
             by comprehensive unit and regression test coverage.
           </p>
@@ -44,7 +40,12 @@ export default function RecruitersPage() {
             <a href={links.loopy} {...ext}>
               Loopy
             </a>{" "}
-            (multi-agent control room with isolated Git worktrees) and maintaining{" "}
+            (graph-based workflow engine for coding agents in isolated Git worktrees),{" "}
+            <a href={links.splice} {...ext}>
+              Splice
+            </a>{" "}
+            (MCP server sharing versioned project context across ChatGPT, Claude, Codex and Claude Code), and
+            maintaining{" "}
             <a href={links.antSkills} {...ext}>
               ant-skills
             </a>
@@ -53,7 +54,7 @@ export default function RecruitersPage() {
           <p>
             <strong>Full-stack &amp; backend engineering</strong>: pure event-reducer architecture and Spring Boot
             microservices at <strong>SAP</strong>, plus a Dockerized Spring Boot + PostgreSQL solar sizing tool acquired
-            and deployed by <strong>Xantrex Technology Inc.</strong> for their customer base.
+            and deployed by <strong>Xantrex Technology Inc.</strong> after a 4-month development cycle.
           </p>
           <p>
             <strong>Applied AI &amp; ML products</strong>:{" "}
@@ -147,7 +148,8 @@ export default function RecruitersPage() {
         </div>
         <p className="ink-edu-note">
           B.S. Data Science, Simon Fraser University (Expected May 2028) &middot; Previously Computer Science, Douglas
-          College.
+          College. Coursework: Data Structures &amp; Algorithms, Software Engineering, Database Systems, Data Science,
+          Server-Side Development, Artificial Intelligence, Probability &amp; Statistics, R for Data Science.
         </p>
       </section>
 

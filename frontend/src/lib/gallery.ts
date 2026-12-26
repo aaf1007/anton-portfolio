@@ -1,11 +1,11 @@
 import { photoCaptions } from "@/data/portfolio";
+import { useCallback, useEffect, useState } from "react";
 
 /**
- * Everything in src/assets/gallery/ becomes a photo on /photos: drop a file in
- * and it shows up (Vite picks it up at build time and in dev).
- *
- * Order: files whose names start with a date (2026-10-15-sunset.jpg) come
- * first, newest first; the rest follow alphabetically.
+ * The life page shows two kinds of photos:
+ * - uploads from /life?manage, stored in Vercel Blob and listed by /api/photos (newest first);
+ * - everything in src/assets/gallery/, bundled at build time. Files whose names start with a
+ *   date (2026-10-15-sunset.jpg) come first, newest first; the rest follow alphabetically.
  */
 const found = import.meta.glob("../assets/gallery/*.{jpg,jpeg,png,webp,gif,avif,mp4,webm,mov,JPG,JPEG,PNG,WEBP,GIF,MP4,MOV}", {
   eager: true,
@@ -14,7 +14,9 @@ const found = import.meta.glob("../assets/gallery/*.{jpg,jpeg,png,webp,gif,avif,
 }) as Record<string, string>;
 
 export type Photo = {
-  /** the file's name in the folder, e.g. 2026-06-04-udon.jpg (the key for captions) */
+  /** set on uploads: their row in /api/photos, used to delete them */
+  id?: string;
+  /** the file's name in the folder, e.g. 2026-06-04-udon.jpg (the key for captions); unique per photo */
   file: string;
   src: string;
   kind: "image" | "video";
@@ -48,3 +50,32 @@ export const photos: Photo[] = Object.entries(found)
     if (da !== db) return da ? -1 : 1;
     return da ? b.file.localeCompare(a.file) : a.file.localeCompare(b.file);
   });
+
+type Upload = { id: string; url: string; kind: "image" | "video"; caption: string | null; taken: string };
+
+export function fromUpload(row: Upload): Photo {
+  const caption = row.caption ?? undefined;
+  const ext = row.url.split(".").pop() ?? "";
+  return { id: row.id, file: row.id, src: row.url, kind: row.kind, title: (caption ?? row.taken) + "." + ext, name: caption ?? row.taken, caption };
+}
+
+async function loadUploads(): Promise<Photo[]> {
+  try {
+    const response = await fetch("/api/photos");
+    if (!response.ok) return [];
+    const data = (await response.json()) as { photos: Upload[] };
+    return data.photos.map(fromUpload);
+  } catch {
+    return []; // uploads stay hidden; the bundled photos still show
+  }
+}
+
+/** Uploaded photos followed by the bundled ones. Shows the bundled ones until the list arrives. */
+export function usePhotos() {
+  const [uploads, setUploads] = useState<Photo[]>([]);
+  const reload = useCallback(() => loadUploads().then(setUploads), []);
+  useEffect(() => {
+    loadUploads().then(setUploads);
+  }, []);
+  return { photos: [...uploads, ...photos], reload };
+}

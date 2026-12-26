@@ -17,6 +17,7 @@
     "@libsql/client": "^0.18.0",
     "@radix-ui/react-hover-card": "^1.1.15",
     "@tabler/icons-react": "^3.37.1",
+    "@vercel/blob": "^3.0.1",
     "carousel": "^0.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

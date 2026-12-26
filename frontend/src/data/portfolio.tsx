@@ -130,9 +130,9 @@ export const profile: {
 } = {
   name: "Anton Florendo",
   short: "Anton",
-  roles: ["SWE Intern @ SAP", "Data Science @ SFU", "AI-Native Developer"],
+  roles: ["SWE Intern @ SAP", "Data Science @ SFU", "Software Engineer"],
   location: "Greater Vancouver Metropolitan Area",
-  status: "interning at sap · building loopy · always refining ai-native dev workflows",
+  status: "interning at sap · building projects · swarming agents",
   banner: "/banner.jpg",
   avatar: "/about-me.jpg",
 };
@@ -140,33 +140,19 @@ export const profile: {
 /** The home page's bio paragraph (Ink editorial intro). */
 export const introBio: ReactNode = (
   <>
-    Hi! I&rsquo;m an AI-native developer and data science student at{" "}
+    Hi! I&rsquo;m Anton a third year data science student at{" "}
     <a href="https://www.sfu.ca/" target="_blank" rel="noopener noreferrer">
       Simon Fraser University
     </a>
-    , always looking for ways to improve my engineering workflows — I even maintain my own{" "}
-    <a href={links.antSkills} target="_blank" rel="noopener noreferrer">
-      open-source agent skills
-    </a>
-    . Right now I&rsquo;m a software engineer intern at{" "}
+    . I&rsquo;m currently a software engineer intern at{" "}
     <a href="https://www.sap.com/" target="_blank" rel="noopener noreferrer">
       SAP
     </a>{" "}
-    in Vancouver, where I helped launch an AI documentation workspace serving 20,000 day-one API requests and designed
-    the event reducer behind its agent runs. On my own, I&rsquo;m building{" "}
+    in Vancouver, where I most recently helped launch an AI documentation workspace serving 20,000 API requests on the first day of launch. On the side, I&rsquo;m building{" "}
     <a href={links.loopy} target="_blank" rel="noopener noreferrer">
       Loopy
     </a>
-    , a calm control room for running parallel coding agents in Git worktrees. Before that:{" "}
-    <a href="https://syllabyss.tech" target="_blank" rel="noopener noreferrer">
-      Syllabyss
-    </a>{" "}
-    at StormHacks 2026, a production solar sizing tool acquired by{" "}
-    <a href="https://www.xantrex.com/" target="_blank" rel="noopener noreferrer">
-      Xantrex
-    </a>
-    , SillyHacks winner <Link to="/projects/bscode">BSCode</Link>, and{" "}
-    <Link to="/projects/verifai">VerifAI</Link>. Always up to connect over{" "}
+    , my own ade where I do all of my coding. I am always looking to expand my network so feel free to connect through {" "}
     <a href={`mailto:${links.email}`}>email</a> or{" "}
     <a href={links.linkedin} target="_blank" rel="noopener noreferrer">
       LinkedIn
@@ -215,7 +201,7 @@ export const education: Education[] = [
   },
 ];
 
-// Newest first; professional experience from Anton_Florendo_2027.pdf.
+// Newest first; professional experience from 2027_Resume.pdf.
 export const experience: Experience[] = [
   {
     role: "Software Engineer",
@@ -261,10 +247,10 @@ export const leadership: Experience[] = [
     stack: [],
   },
   {
-    role: "Webmaster",
+    role: "Tech Lead",
     org: "Student Energy at SFU",
     logo: "/student-energy.png",
-    dates: "Nov 2025 – Present",
+    dates: "Dec 2025 – Present",
     current: true,
     points: [],
     stack: [],
@@ -298,15 +284,15 @@ export const skills: Skill[] = [
 ];
 
 export const skillGroups: { label: string; items: string[] }[] = [
-  { label: "Languages", items: ["Java", "TypeScript", "JavaScript", "Python", "Rust", "SQL"] },
+  { label: "Languages", items: ["Python", "TypeScript", "JavaScript", "Java", "C++", "SQL"] },
   {
     label: "Frameworks",
-    items: ["React", "Next.js", "Vue.js", "Pinia", "Spring Boot", "Express.js", "Node.js", "FastAPI", "LangGraph", "Tauri", "Electron", "Three.js", "FastMCP"],
+    items: ["React", "Next.js", "Vue.js", "Spring Boot", "Express.js", "Node.js", "FastAPI", "LangGraph", "Electron", "Three.js", "FastMCP"],
   },
-  { label: "Databases", items: ["PostgreSQL", "TimescaleDB", "MongoDB", "Redis", "SQLite", "Supabase"] },
+  { label: "Databases", items: ["PostgreSQL", "MongoDB", "Redis", "SQLite", "Supabase"] },
   {
-    label: "AI & Tools",
-    items: ["MCP", "Claude Code", "Codex", "Cursor", "Git", "GitHub Actions", "Docker", "Vitest", "Vite", "Jira", "Vercel"],
+    label: "Cloud & Tools",
+    items: ["AWS", "Cloudflare", "Docker", "Git", "GitHub Actions", "Render", "MCP", "Claude Code", "Codex"],
   },
 ];
 
@@ -562,12 +548,12 @@ export const projects: Project[] = [
     shortDescription:
       "MPPT solar charge controller calculator and recommendation system built for Xantrex Technology.",
     summary:
-      "Dockerized full-stack MPPT solar charge-controller sizing tool shipped to Xantrex Technology Inc. across 3 Agile sprints and acquired for deployment to their customer base. Cross-references panel specs, array configuration, battery voltage, and NEC constraints against a live PostgreSQL product catalog, cutting manual sizing to one form submission.",
+      "Dockerized full-stack MPPT solar charge-controller sizing tool shipped to Xantrex Technology Inc. over a 4-month development cycle and acquired for deployment to their customer base. Cross-references panel specs, array configuration, battery voltage, and NEC constraints against a live PostgreSQL product catalog, cutting manual sizing to one form submission.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
           Shipped a Dockerized full-stack solar charge-controller sizing tool to <strong>Xantrex Technology Inc.</strong>{" "}
-          across 3 Agile sprints with the client acquiring the project and deploying it to their customer base.
+          over a 4-month development cycle, with the client acquiring the project and deploying it to their customer base.
         </li>
         <li>
           Built a <strong>PostgreSQL</strong>-backed recommendation engine cross-referencing solar configurations
@@ -620,24 +606,29 @@ export const projects: Project[] = [
     shortDescription:
       "The calm control room for running Claude Code, Codex, Cursor, and ACP coding agents in parallel.",
     summary:
-      "The calm control room for your coding agents. Runs Claude Code, Codex, Cursor, OpenCode, Antigravity, and ACP agents side by side across projects with isolated Git worktrees, inline diff review, PR workflows, and direct cross-machine pairing. I’m building Loopy in the open as an AI-native developer workspace.",
+      "The calm control room for your coding agents. A graph-based workflow engine hands work between coding agents and human reviewers, with retries, revisions and nested runs. Concurrent agents edit in isolated Git worktrees, sessions survive a server restart, and every MCP tool call from Claude Code and Codex is checked against per-tool permissions on the host.",
     description: (
       <ul className="space-y-1 pl-5 list-disc">
         <li>
-          Runs parallel coding agents (Claude Code, Codex, Cursor, OpenCode, Antigravity, and ACP agents) across every
-          project in one quiet workspace with isolated Git worktrees.
+          Automated handoffs between coding agents and human reviewers with a <strong>graph-based workflow engine</strong>{" "}
+          that passed end-to-end engineering workflows covering retries, revisions and nested runs.
         </li>
         <li>
-          Supports inline diff review, commit/PR flows, and cross-machine pairing over local networks or Tailscale.
+          Kept edits to the same file isolated across 4 concurrent coding agents using <strong>Git worktrees</strong>,
+          and verified all 4 sessions reopened after a server restart in a replay test.
+        </li>
+        <li>
+          Enforced per-tool <strong>MCP</strong> permissions for Claude Code and Codex by checking each request on the
+          host, keeping private agent memory separate from shared project context.
         </li>
       </ul>
     ),
     image: "/thumbs/loopy.png",
-    stack: ["TypeScript", "React", "Electron", "Node.js", "Git Worktrees", "ACP"],
+    stack: ["TypeScript", "Node.js", "React", "Electron", "Claude Agent SDK", "MCP", "SQLite"],
     live: "https://www.buildloopy.dev/",
     github: "https://github.com/aaf1007/loopy",
     inProgress: true,
-    dates: "2026 – Present",
+    dates: "Nov 2026 – Present",
     context: "Personal · In Progress",
     contextIcon: "/loopy-logo.svg",
     tint: "#0e0e0e",
@@ -805,7 +796,7 @@ export const news: NewsItem[] = [
     body: (
       <>
         Volunteered as a Note Taker with SFU&rsquo;s Centre for Accessible Learning, served as Treasurer of the{" "}
-        <strong>SFU Foodie Club</strong>, and became Webmaster for <strong>Student Energy at SFU</strong>.
+        <strong>SFU Foodie Club</strong>, and joined <strong>Student Energy at SFU</strong>, where I now lead the website team.
       </>
     ),
   },
@@ -855,7 +846,7 @@ export const recruiterFaq: { q: string; a: string }[] = [
   },
   {
     q: "What stack do you work in day to day?",
-    a: "TypeScript, Java, Python, Rust, React / Next.js, Vue.js + Pinia, Spring Boot, FastAPI, Tauri, PostgreSQL / TimescaleDB, MongoDB, Redis, Docker, and AI-native workflows with Claude Code, Codex, and Cursor.",
+    a: "Python, TypeScript, Java, C++ and SQL; React / Next.js, Vue.js, Spring Boot, Express.js, FastAPI and LangGraph; PostgreSQL, MongoDB, Redis and SQLite; AWS, Cloudflare, Docker and GitHub Actions, with Claude Code and Codex in my daily workflow.",
   },
   {
     q: "Where are you based, and are you open to relocating?",
