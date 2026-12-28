@@ -87,7 +87,7 @@ test("only the owner can add or delete photos, and everyone can list them", asyn
 
 test("upload tokens need the owner and a configured Blob store", async (t) => {
   const call = setup();
-  const token = { type: "blob.generate-client-token", payload: { pathname: "life/a.jpg", multipart: false, clientPayload: null } };
+  const token = { type: "blob.generate-presigned-url", payload: { pathname: "life/a.jpg", multipart: false, clientPayload: null } };
   assert.equal((await call("photos", token)).status, 401);
   const cookie = (await login(t, call))["Set-Cookie"][1].split(";")[0];
   assert.equal((await call("photos", token, { cookie })).status, 503);
@@ -99,4 +99,36 @@ test("photos newest first by date", async (t) => {
   await call("photos", { ...add, taken: "2026-01-01" }, { cookie });
   await call("photos", { ...add, taken: "2026-12-01" }, { cookie });
   assert.deepEqual((await call("photos")).data.photos.map((p) => p.taken), ["2026-12-01", "2026-01-01"]);
+});
+
+test("a connected Blob store signs uploads and deletes files", async (t) => {
+  const call = setup({ blobStoreId: "store_abc123", blobPublicKey: "test-key", oidcToken: "test-oidc" });
+  const cookie = (await login(t, call))["Set-Cookie"][1].split(";")[0];
+  assert.equal((await call("photos", undefined, { url: "/api/photos?manage", cookie })).data.uploads, true);
+
+  const requests = [];
+  const validUntil = Date.now() + 3600_000;
+  const delegation = Buffer.from(JSON.stringify({ storeId: "store_abc123", operations: ["put"], pathname: "life/a.jpg", validUntil })).toString("base64url") + ".signature";
+  t.mock.method(console, "error", () => {});
+  t.mock.method(globalThis, "fetch", async (target, init) => {
+    requests.push({ url: String(target), body: JSON.parse(init.body), auth: new Headers(init.headers).get("authorization") });
+    return Response.json({ delegationToken: delegation, clientSigningToken: "signing", validUntil });
+  });
+  const sign = (pathname) =>
+    call("photos", { type: "blob.generate-presigned-url", payload: { pathname, multipart: false, clientPayload: null } }, { cookie });
+
+  assert.equal((await sign("other/a.jpg")).status, 503);
+  assert.equal(requests.length, 0);
+  const signed = await sign("life/a.jpg");
+  assert.equal(signed.status, 200);
+  assert.equal(signed.data.presignedUrlPayload.delegationToken, delegation);
+  assert.match(requests[0].url, /\/signed-token/);
+  assert.equal(requests[0].auth, "Bearer test-oidc");
+  assert.deepEqual(requests[0].body.operations, ["put"]);
+  assert.equal(requests[0].body.pathname, "life/a.jpg");
+
+  const { id } = (await call("photos", add, { cookie })).data;
+  assert.equal((await call("photos", { action: "delete", id }, { cookie })).status, 200);
+  assert.match(requests[1].url, /\/delete/);
+  assert.deepEqual(requests[1].body.urls, [blobUrl]);
 });

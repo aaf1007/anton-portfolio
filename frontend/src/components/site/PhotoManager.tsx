@@ -1,4 +1,4 @@
-import { upload } from "@vercel/blob/client";
+import { uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useState } from "react";
 
 type Status = { owner: boolean; uploads: boolean };
@@ -54,6 +54,7 @@ export default function PhotoManager({ onChange, onOwner }: { onChange: () => vo
   const [status, setStatus] = useState<Status | "loading" | "error">("loading");
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
   const loginError = new URLSearchParams(location.search).get("error");
 
   useEffect(() => {
@@ -76,7 +77,7 @@ export default function PhotoManager({ onChange, onOwner }: { onChange: () => vo
       try {
         update(item.key, { progress: 0, error: undefined });
         const { body, ext, type } = await prepare(item.file);
-        const blob = await upload(`life/${item.taken}-${slug(item.file.name)}.${ext}`, body, {
+        const blob = await uploadPresigned(`life/${item.taken}-${slug(item.file.name)}.${ext}`, body, {
           access: "public",
           handleUploadUrl: "/api/photos",
           contentType: type,
@@ -100,8 +101,14 @@ export default function PhotoManager({ onChange, onOwner }: { onChange: () => vo
     setBusy(false);
   }
 
-  async function signOut() {
-    await post("/api/community", { action: "logout" }).catch(() => {});
+  async function signOut(everywhere = false) {
+    setSignOutError("");
+    try {
+      await post("/api/community", { action: everywhere ? "logout-everywhere" : "logout" });
+    } catch (error) {
+      setSignOutError(error instanceof Error ? error.message : "Couldn’t sign out. Please try again.");
+      return;
+    }
     setStatus({ owner: false, uploads: status !== "loading" && status !== "error" && status.uploads });
     onOwner(false);
   }
@@ -131,10 +138,16 @@ export default function PhotoManager({ onChange, onOwner }: { onChange: () => vo
     <div className="note-form life-manage">
       <div className="life-manage-head">
         <strong>Add to life</strong>
-        <button type="button" className="ink-link-action" onClick={() => void signOut()}>
-          Sign out
-        </button>
+        <span>
+          <button type="button" className="ink-link-action" disabled={busy} onClick={() => void signOut()}>
+            Sign out
+          </button>
+          <button type="button" className="ink-link-action" disabled={busy} onClick={() => void signOut(true)}>
+            Sign out everywhere
+          </button>
+        </span>
       </div>
+      {signOutError && <p role="alert">{signOutError}</p>}
       {!status.uploads ? (
         <p role="alert">
           Uploads aren’t set up yet: connect a public Vercel Blob store to this project, then redeploy.

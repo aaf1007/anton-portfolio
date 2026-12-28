@@ -76,10 +76,15 @@ export function community(config: Config) {
         );
         return send(200, results[2].rows[0]);
       }
-      if (["logout", "approve", "delete"].includes(data.action) && req.headers.origin !== owner.origin)
+      if (["logout", "logout-everywhere", "approve", "delete"].includes(data.action) && req.headers.origin !== owner.origin)
         return send(403, { error: "Invalid origin." });
       if (data.action === "logout") {
         await owner.logout(db);
+        return send(200, { ok: true });
+      }
+      if (data.action === "logout-everywhere") {
+        if (!(await owner.signedIn(db))) return send(401, { error: "Sign in to end your other sessions." });
+        await owner.logoutEverywhere(db);
         return send(200, { ok: true });
       }
       if (data.action === "approve" || data.action === "delete") {

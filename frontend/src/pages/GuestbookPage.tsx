@@ -73,7 +73,7 @@ function Book({ review }: { review: boolean }) {
         setPreview(false);
       } else {
         await request({ body: { action, id } });
-        if (action === "logout") setNotes(undefined);
+        if (action.startsWith("logout")) setNotes(undefined);
         else setNotes(await request({ review: true }));
       }
     } catch (err) {
@@ -131,6 +131,9 @@ function Book({ review }: { review: boolean }) {
           <span>Signed in as @aaf1007</span>
           <button className="ink-link-action" disabled={busy} onClick={() => submit("logout")}>
             Sign out
+          </button>
+          <button className="ink-link-action" disabled={busy} onClick={() => submit("logout-everywhere")}>
+            Sign out everywhere
           </button>
           <Link to="/guestbook" className="ink-link-action">Back to guestbook</Link>
         </div>
