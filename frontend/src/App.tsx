@@ -46,6 +46,7 @@ function App() {
           <Route path="recruiters" element={<RecruitersPage />} />
           <Route path="recruiter" element={<Navigate to="/recruiters" replace />} />
           <Route path="resume" element={<ResumePage />} />
+          <Route path="upload" element={<Navigate to="/life?manage" replace />} />
           {/* old addresses */}
           <Route path="profile" element={<Navigate to="/experience" replace />} />
           <Route path="about" element={<Navigate to="/" replace />} />

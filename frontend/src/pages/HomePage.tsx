@@ -14,6 +14,7 @@ import {
   leadership,
   links,
   news,
+  openSource,
   profile,
   projects,
   type Experience,
@@ -23,6 +24,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const newsPreviewCount = 4;
+const skillsPreviewCount = 4;
 const featuredProjects = [...projects].reverse().filter((p) => p.featured);
 
 function ExperienceEntry({ job }: { job: Experience }) {
@@ -73,6 +75,7 @@ function ExperienceEntry({ job }: { job: Experience }) {
 
 export default function HomePage() {
   const [newsExpanded, setNewsExpanded] = useState(false);
+  const [skillsExpanded, setSkillsExpanded] = useState(false);
   const [demoProject, setDemoProject] = useState<Project | null>(null);
 
   return (
@@ -174,6 +177,30 @@ export default function HomePage() {
             ))}
           </section>
 
+          <section aria-labelledby="sec-open-source">
+            <h2 id="sec-open-source" className="ink-label">
+              Open Source
+            </h2>
+            {openSource.map((item) => (
+              <article key={item.pr} className="ink-item">
+                <div className="ink-item-head">
+                  <h3>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.project}
+                    </a>
+                  </h3>
+                  <span className="ink-item-meta">{item.date}</span>
+                </div>
+                <p className="ink-item-desc">{item.description}</p>
+                <p className="ink-item-links">
+                  <a href={item.pr} target="_blank" rel="noopener noreferrer" className="ink-link-action">
+                    Merged PR #{item.pr.split("/").pop()}
+                  </a>
+                </p>
+              </article>
+            ))}
+          </section>
+
           <section aria-labelledby="sec-ai-workflow">
             <h2 id="sec-ai-workflow" className="ink-label">
               AI Workflow
@@ -197,8 +224,8 @@ export default function HomePage() {
                 I built this open-source collection to share how I write, review, and learn from code.
                 The skills work with Claude Code, Codex, Cursor, and other agents that support the same format.
               </p>
-              <dl className="agent-skills">
-                {agentSkills.map(({ name, description }) => (
+              <dl className="agent-skills" id="skills-list">
+                {(skillsExpanded ? agentSkills : agentSkills.slice(0, skillsPreviewCount)).map(({ name, description }) => (
                   <div key={name}>
                     <dt>
                       <a href={`${links.antSkills}/tree/main/skills/${name}`} target="_blank" rel="noopener noreferrer">
@@ -209,6 +236,17 @@ export default function HomePage() {
                   </div>
                 ))}
               </dl>
+              {agentSkills.length > skillsPreviewCount && (
+                <button
+                  type="button"
+                  className="ink-link-action"
+                  aria-expanded={skillsExpanded}
+                  aria-controls="skills-list"
+                  onClick={() => setSkillsExpanded((expanded) => !expanded)}
+                >
+                  {skillsExpanded ? "Show fewer skills" : `Show all ${agentSkills.length} skills`}
+                </button>
+              )}
               <p className="ink-item-links">
                 <a
                   href={links.antSkills}
