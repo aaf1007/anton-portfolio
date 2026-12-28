@@ -114,6 +114,8 @@ export const agentSkills = [
   { name: "taste", description: "Applies those preferences during design and code review." },
   { name: "component-scout", description: "Searches my bookmarked UI libraries before building a component from scratch." },
   { name: "unslop-code", description: "Simplifies a diff using the project’s conventions." },
+  { name: "break-feature", description: "Tries to break a feature or PR and reports the shortest steps to reproduce each failure." },
+  { name: "persist", description: "Keeps working on a task through setbacks, saving checkpoints and committing each verified change." },
   { name: "ship-pr", description: "Checks the code, opens or updates a PR, then follows up on CI and review comments." },
   { name: "ownership", description: "Walks you through a diff and quizzes you on what could break." },
   { name: "tutor", description: "Teaches a topic through questions, reviews, and a final test." },
@@ -355,7 +357,6 @@ export const projects: Project[] = [
   },
   {
     title: "SFU CareerConnect",
-    featured: true,
     shortDescription:
       "AI-powered internship matching platform ranking live postings against coursework and resume context.",
     summary:
@@ -465,7 +466,6 @@ export const projects: Project[] = [
   },
   {
     title: "VerifAI",
-    featured: true,
     shortDescription:
       "Chrome extension and FastAPI backend for instant AI fact-checking with verdicts, confidence, and cited sources.",
     summary:
@@ -514,7 +514,6 @@ export const projects: Project[] = [
   },
   {
     title: "BSCode",
-    featured: true,
     shortDescription:
       "Web-based code editor with Monaco, Gemini chat, and intentionally chaotic focus tools.",
     summary:
@@ -544,7 +543,6 @@ export const projects: Project[] = [
   },
   {
     title: "Solar Calculator & Recommendation System",
-    featured: true,
     shortDescription:
       "MPPT solar charge controller calculator and recommendation system built for Xantrex Technology.",
     summary:
@@ -571,7 +569,6 @@ export const projects: Project[] = [
   },
   {
     title: "Syllabyss",
-    featured: true,
     shortDescription:
       "Turns your own course notes into pixel-art study games — rarer answers sink deeper.",
     summary:
@@ -635,7 +632,6 @@ export const projects: Project[] = [
   },
   {
     title: "Connect2",
-    featured: true,
     shortDescription: "A résumé editor for job applications.",
     summary:
       "I’m building Connect2 to help job seekers tailor a résumé to a job posting. The goal is to see which requirements your experience covers, review each edit, and export a PDF while keeping your original résumé intact.",
@@ -650,7 +646,6 @@ export const projects: Project[] = [
   },
   {
     title: "SFU Simulator",
-    featured: true,
     shortDescription: "A 3D walk through SFU’s Burnaby campus.",
     summary:
       "Explore Simon Fraser University in your browser. Start by the reflecting pond in the Academic Quadrangle, walk into a lecture theatre, or search for a room and jump straight there.",
@@ -659,7 +654,7 @@ export const projects: Project[] = [
     image: "/thumbs/sfu-simulator.jpg",
     video: "/sfu-simulator.mp4",
     github: links.sfuSimulator,
-    inProgress: true,
+    inProgress: false,
     dates: "Dec 2026 – Present",
     context: "Personal",
     tint: "#722333",
@@ -677,6 +672,95 @@ export const projects: Project[] = [
     dates: "Dec 2026 – Present",
     context: "Personal",
     tint: "#193654",
+  },
+  {
+    title: "Prune",
+    shortDescription: "A 3D voxel bonsai that is a neural network.",
+    summary:
+      "A bonsai grown by a neural network. Drag through it to cut a branch and the tree grows itself back. Each cell follows the same 19,392 weights, and a built-in lab lets you switch off parts of the network and retrain it in your browser.",
+    description: "A 3D voxel bonsai that is a neural network.",
+    stack: ["JavaScript", "WebGL", "WebGPU", "Python", "MLX"],
+    image: "/thumbs/prune.webp",
+    github: "https://github.com/aaf1007/prune",
+    inProgress: true,
+    dates: "Dec 2026",
+    context: "Personal",
+    tint: "#e9e4da",
+  },
+  {
+    title: "Snoodle",
+    featured: true,
+    shortDescription: "A cozy apartment and minigames for two.",
+    summary:
+      "A game for two people who share a little apartment. Answer a daily question, look after a pet bunny and play 13 minigames, on one iPhone or across two phones over Wi-Fi.",
+    description: "A cozy apartment and minigames for two.",
+    stack: ["TypeScript", "Swift", "SwiftUI", "Node.js", "WebSockets"],
+    image: "/thumbs/snoodle.webp",
+    github: "https://github.com/aaf1007/snoodle",
+    inProgress: true,
+    dates: "Dec 2026 – Present",
+    context: "Personal",
+    tint: "#f3e6dc",
+  },
+  {
+    title: "Offstage",
+    shortDescription: "Virtual displays where AI agents test Mac apps.",
+    summary:
+      "Lets two AI agents test different Mac apps at the same time while I keep working. Each agent gets its own virtual display and controls one app over MCP, without moving my pointer or using my keyboard.",
+    description: "Virtual displays where AI agents test Mac apps.",
+    stack: ["Rust", "Objective-C", "MCP", "macOS"],
+    github: "https://github.com/aaf1007/offstage",
+    inProgress: true,
+    dates: "Dec 2026 – Present",
+    context: "Personal",
+    tint: "#d9d3ea",
+  },
+  {
+    title: "beli-mcp",
+    shortDescription: "Ask an AI assistant about your restaurant history.",
+    summary:
+      "An MCP server for asking an AI assistant where I ate, how I scored it and which saved places I still haven’t tried. It’s read-only, and the records stay on my computer.",
+    description: "Ask an AI assistant about your restaurant history.",
+    stack: ["TypeScript", "Python", "MCP", "FastAPI", "PostgreSQL", "Docker"],
+    github: "https://github.com/aaf1007/beli-mcp",
+    inProgress: true,
+    dates: "Dec 2026 - Present",
+    context: "Personal",
+    tint: "#cfe3df",
+  },
+  {
+    title: "Cue",
+    featured: true,
+    shortDescription: "An AI-native video editor for Mac.",
+    summary:
+      "A local video editor for footage and motion graphics, with an AI agent that can make the first cut. Moving export builds to a worker thread cut the longest event loop delay from 30.3 s to 30 ms in local tests, and all 448 sampled preview frames matched the exported video.",
+    description: "An AI-native video editor for Mac.",
+    stack: ["TypeScript", "Node.js", "Electron", "Remotion", "FFmpeg"],
+    github: "https://github.com/aaf1007/cue",
+    inProgress: true,
+    dates: "Dec 2026 – Present",
+    context: "Personal",
+    tint: "#dfe3ea",
+  },
+];
+
+// merged contributions to other people's projects, newest first
+export const openSource: { project: string; url: string; date: string; description: string; pr: string }[] = [
+  {
+    project: "T3 Code",
+    url: "https://github.com/pingdotgg/t3code",
+    date: "Dec 2026",
+    description:
+      "Fixed a bug where an agent retrying a create_threads call got an error if its model had since been delisted, even though the thread already existed. The retry now returns the original thread.",
+    pr: "https://github.com/pingdotgg/t3code/pull/66752",
+  },
+  {
+    project: "Icarus",
+    url: "https://github.com/SunkenInTime/icarus",
+    date: "Dec 2026",
+    description:
+      "Fixed connection cleanup in the live presence server of this Valorant strategy creator. It no longer closes sockets that are already closing, and everyone else in the room still sees a player leave if closing their connection fails.",
+    pr: "https://github.com/SunkenInTime/icarus/pull/1199",
   },
 ];
 
