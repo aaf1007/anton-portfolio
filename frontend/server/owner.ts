@@ -11,7 +11,7 @@ export type OwnerConfig = {
 const ownerId = 139613133; // aaf1007
 // Pages the owner can return to after signing in, named by ?next= on the login link.
 const pages: Record<string, string> = { review: "/guestbook?review", life: "/life?manage" };
-const sessionSeconds = 7 * 24 * 60 * 60;
+const sessionSeconds = 24 * 60 * 60;
 const randomToken = () => randomBytes(32).toString("base64url");
 const digest = (value: string) => createHash("sha256").update(value).digest("base64url");
 
@@ -57,6 +57,21 @@ export function ownerAccess(config: OwnerConfig, req: IncomingMessage, res: Serv
   async function logout(db: Client): Promise<void> {
     await db.execute({ sql: "DELETE FROM owner_sessions WHERE id = ?", args: [digest(sessionId)] });
     res.setHeader("Set-Cookie", cookie("guestbook-session", "", 0));
+  }
+
+  /**
+   * Ends every session, for a lost device. The session is checked in the same statement, so a
+   * request whose session was just revoked can't end newer ones. Returns false if not signed in.
+   */
+  async function logoutEverywhere(db: Client): Promise<boolean> {
+    if (!sessionId) return false;
+    const result = await db.execute({
+      sql: "DELETE FROM owner_sessions WHERE EXISTS (SELECT 1 FROM owner_sessions WHERE id = ? AND expires > ?)",
+      args: [digest(sessionId), Date.now()],
+    });
+    if (!result.rowsAffected) return false;
+    res.setHeader("Set-Cookie", cookie("guestbook-session", "", 0));
+    return true;
   }
 
   async function authenticate(db: Client): Promise<void> {
@@ -121,5 +136,5 @@ export function ownerAccess(config: OwnerConfig, req: IncomingMessage, res: Serv
     }
   }
 
-  return { auth, origin, authenticate, signedIn, logout };
+  return { auth, origin, authenticate, signedIn, logout, logoutEverywhere };
 }

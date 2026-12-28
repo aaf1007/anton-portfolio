@@ -82,7 +82,7 @@ test("only the owner can moderate, public reads stay public and logout revokes t
   const headers = await login(t, call);
   assert.equal(headers.Location, "/guestbook?review");
   const session = headers["Set-Cookie"][1];
-  assert.match(session, /HttpOnly; SameSite=Lax; Max-Age=604800; Secure/);
+  assert.match(session, /HttpOnly; SameSite=Lax; Max-Age=86400; Secure/);
   const cookie = session.split(";")[0];
   assert.deepEqual((await call(undefined, { cookie })).data, []);
   const [pending] = (await call(undefined, { url: review, cookie })).data;
@@ -101,11 +101,29 @@ test("only the owner can moderate, public reads stay public and logout revokes t
   assert.equal((await call(undefined, { url: review, cookie })).status, 401);
 });
 
-test("owner sessions expire after seven days", async (t) => {
+test("signing out everywhere needs the owner and ends every session", async (t) => {
+  const call = setup();
+  const first = (await login(t, call))["Set-Cookie"][1].split(";")[0];
+  const second = (await login(t, call))["Set-Cookie"][1].split(";")[0];
+  const everywhere = { action: "logout-everywhere" };
+  assert.equal((await call(everywhere)).status, 401);
+  assert.equal((await call(everywhere, { cookie: first, requestOrigin: "https://other.example" })).status, 403);
+  assert.equal((await call(undefined, { url: review, cookie: second })).status, 200);
+  assert.equal((await call(everywhere, { cookie: first })).status, 200);
+  for (const cookie of [first, second])
+    assert.equal((await call(undefined, { url: review, cookie })).status, 401);
+
+  // A revoked session can't end one created after it.
+  const fresh = (await login(t, call))["Set-Cookie"][1].split(";")[0];
+  assert.equal((await call(everywhere, { cookie: first })).status, 401);
+  assert.equal((await call(undefined, { url: review, cookie: fresh })).status, 200);
+});
+
+test("owner sessions expire after one day", async (t) => {
   const call = setup();
   const headers = await login(t, call);
   const cookie = headers["Set-Cookie"][1].split(";")[0];
-  const future = Date.now() + 7 * 86400000;
+  const future = Date.now() + 86400000;
   t.mock.method(Date, "now", () => future);
   assert.equal((await call(undefined, { url: review, cookie })).status, 401);
 });

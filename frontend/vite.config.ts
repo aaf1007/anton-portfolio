@@ -14,7 +14,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function localApi(server: ViteDevServer | PreviewServer) {
   const dir = path.join(homedir(), ".local", "share", "anton-portfolio");
   mkdirSync(dir, { recursive: true });
-  const env = loadEnv(server.config.mode, __dirname, ["GUESTBOOK_", "BLOB_"]);
+  const env = loadEnv(server.config.mode, __dirname, ["GUESTBOOK_", "BLOB_", "VERCEL_OIDC_TOKEN"]);
   const owner = {
     url: "file:" + path.join(dir, "community.db"),
     origin: env.GUESTBOOK_ORIGIN ?? "http://localhost:" + (server.config.server.port ?? 4000),
@@ -22,7 +22,12 @@ function localApi(server: ViteDevServer | PreviewServer) {
     clientSecret: env.GUESTBOOK_GITHUB_CLIENT_SECRET,
   };
   const local = community({ ...owner, adminKey: env.GUESTBOOK_ADMIN_KEY });
-  const localPhotos = photos({ ...owner, blobToken: env.BLOB_READ_WRITE_TOKEN });
+  const localPhotos = photos({
+    ...owner,
+    blobStoreId: env.BLOB_STORE_ID,
+    blobPublicKey: env.BLOB_WEBHOOK_PUBLIC_KEY,
+    oidcToken: env.VERCEL_OIDC_TOKEN,
+  });
   server.middlewares.use("/api/community", (req, res) => {
     void local(req, res);
   });

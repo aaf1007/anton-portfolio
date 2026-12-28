@@ -15,13 +15,13 @@ For the hosted site, use `frontend` as the Vercel root and set these server-only
 | GUESTBOOK_ADMIN_KEY | Random secret used to hash submission rate limits |
 | GUESTBOOK_GITHUB_CLIENT_ID | GitHub OAuth app client ID |
 | GUESTBOOK_GITHUB_CLIENT_SECRET | GitHub OAuth app client secret |
-| BLOB_READ_WRITE_TOKEN | Set by Vercel when a public Blob store is connected; enables photo uploads |
+| BLOB_STORE_ID, BLOB_WEBHOOK_PUBLIC_KEY | Set by Vercel when a public Blob store is connected; both are needed for photo uploads |
 
 Keep these values out of the browser bundle. Use separate storage for preview deployments if enabled. The first API request creates the tables. Without a database, presence stays hidden and the guestbook reports that it is unavailable.
 
 Register a GitHub OAuth app with homepage `https://www.antonflorendo.ca` and callback `https://www.antonflorendo.ca/api/community?auth=callback`. For local sign-in, use a separate app with callback `http://localhost:4000/api/community?auth=callback` and put its credentials in `.env.local`. Set `GUESTBOOK_ORIGIN` if using a different local origin. Public notes and presence work without GitHub credentials.
 
-Open `/guestbook?review` and sign in with GitHub to approve or delete notes. The server checks the numeric GitHub ID of @aaf1007. It discards the GitHub token after checking the profile and stores a hash of a random session ID in the database. Sign out to revoke the session, which otherwise expires after seven days. The old review key no longer grants access.
+Open `/guestbook?review` and sign in with GitHub to approve or delete notes. The server checks the numeric GitHub ID of @aaf1007. It discards the GitHub token after checking the profile and stores a hash of a random session ID in the database. Sign out to revoke the session, which otherwise expires after one day. Sign out everywhere ends the sessions on every device. The old review key no longer grants access.
 
 Pending notes come first. Deleting a note is permanent. The public list shows up to 100 approved notes. The server limits submissions to one per minute per hashed network address. It stores the temporary hash separately from messages and removes expired limits on subsequent submissions.
 
@@ -31,9 +31,9 @@ The live count estimates active browser sessions, including the current visitor.
 
 Open `/life?manage` and sign in with GitHub (the same owner session as guestbook review) to add or delete photos and videos without a deploy. Photos are resized in the browser to 2000px and saved as JPEG; HEIC works where the browser can read it (Safari). Videos up to 200 MB upload as they are; MP4 plays everywhere, while HEVC `.mov` files may not play in Chrome.
 
-Files go straight from the browser to Vercel Blob using a short-lived token from `/api/photos`, so they never pass through the function's 4.5 MB body limit. The photo list (URL, caption, date) lives in the `photos` table of the same Turso database, newest date first, and shows ahead of the bundled photos in `src/assets/gallery/`. Deleting removes both the row and the file.
+Files go straight from the browser to Vercel Blob using a short-lived signed URL from `/api/photos`, so they never pass through the function's 4.5 MB body limit. The photo list (URL, caption, date) lives in the `photos` table of the same Turso database, newest date first, and shows ahead of the bundled photos in `src/assets/gallery/`. Deleting removes both the row and the file.
 
-To turn uploads on, in Vercel open Storage, create a Blob store with public access and connect it to this project, then redeploy. To test uploads locally, run `vercel env pull .env.local` or copy `BLOB_READ_WRITE_TOKEN` into `.env.local`; local uploads go to that same store.
+To turn uploads on, in Vercel open Storage, create a Blob store with public access and connect it to this project, then redeploy. To test uploads locally, enable the store for the Development environment too, then run `vercel env pull .env.local`. This also fetches `VERCEL_OIDC_TOKEN`, which expires after about 12 hours, so pull again when uploads start failing. Local uploads go to that same store. The API signs in to Blob with that OIDC token, so no `BLOB_READ_WRITE_TOKEN` is needed.
 
 ## Content and tests
 
