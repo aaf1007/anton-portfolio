@@ -29,7 +29,7 @@ The live count estimates active browser sessions, including the current visitor.
 
 ## Life page uploads
 
-Open `/life?manage` and sign in with GitHub (the same owner session as guestbook review) to add or delete photos and videos without a deploy. Photos are resized in the browser to 2000px and saved as JPEG; HEIC works where the browser can read it (Safari). Videos up to 200 MB upload as they are; MP4 plays everywhere, while HEVC `.mov` files may not play in Chrome.
+Open `/upload` (or **Add photos** at the bottom of the Life page; both lead to `/life?manage`) and sign in with GitHub (the same owner session as guestbook review) to add or delete photos and videos without a deploy. Photos are resized in the browser to 2000px and saved as JPEG; HEIC works where the browser can read it (Safari). Videos up to 200 MB upload as they are; MP4 plays everywhere, while HEVC `.mov` files may not play in Chrome.
 
 Files go straight from the browser to Vercel Blob using a short-lived signed URL from `/api/photos`, so they never pass through the function's 4.5 MB body limit. The photo list (URL, caption, date) lives in the `photos` table of the same Turso database, newest date first, and shows ahead of the bundled photos in `src/assets/gallery/`. Deleting removes both the row and the file.
 

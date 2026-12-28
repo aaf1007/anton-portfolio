@@ -533,6 +533,10 @@ a.ink-tag:hover {
   margin: 6px 0 0;
   flex: none;
 }
+.life-add {
+  display: inline-block;
+  margin-top: 1.5rem;
+}
 .ink-photo-item {
   position: relative;
 }

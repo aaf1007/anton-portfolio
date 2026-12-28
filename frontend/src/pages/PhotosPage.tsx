@@ -2,7 +2,7 @@ import Lightbox from "@/components/site/Lightbox";
 import PhotoManager from "@/components/site/PhotoManager";
 import { usePhotos } from "@/lib/gallery";
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -77,6 +77,8 @@ export default function PhotosPage() {
       ) : (
         <p className="ink-photo-intro">No photos yet.</p>
       )}
+
+      {!manage && <Link to="/life?manage" className="ink-link-action life-add">Add photos</Link>}
 
       {open !== null && photos[open] && (
         <Lightbox photos={photos} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
