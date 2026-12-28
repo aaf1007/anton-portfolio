@@ -81,8 +81,8 @@ test("only the owner can add or delete photos, and everyone can list them", asyn
   assert.equal(photo.caption, "Snow");
   assert.equal(photo.url, blobUrl);
   assert.equal((await call("photos", { action: "delete", id: photo.id })).status, 401);
-  assert.equal((await call("photos", { action: "delete", id: photo.id }, { cookie })).status, 200);
-  assert.deepEqual((await call("photos")).data.photos, []);
+  assert.equal((await call("photos", { action: "delete", id: photo.id }, { cookie })).status, 503);
+  assert.equal((await call("photos")).data.photos.length, 1, "the row stays while its file can't be deleted");
 });
 
 test("upload tokens need the owner and a configured Blob store", async (t) => {
@@ -128,7 +128,9 @@ test("a connected Blob store signs uploads and deletes files", async (t) => {
   assert.equal(requests[0].body.pathname, "life/a.jpg");
 
   const { id } = (await call("photos", add, { cookie })).data;
+  assert.equal((await call("photos")).data.photos.length, 1);
   assert.equal((await call("photos", { action: "delete", id }, { cookie })).status, 200);
   assert.match(requests[1].url, /\/delete/);
   assert.deepEqual(requests[1].body.urls, [blobUrl]);
+  assert.deepEqual((await call("photos")).data.photos, []);
 });

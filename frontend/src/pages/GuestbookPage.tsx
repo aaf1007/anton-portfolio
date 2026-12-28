@@ -23,10 +23,18 @@ async function request({ review = false, body }: { review?: boolean; body?: obje
 export default function GuestbookPage() {
   const [params] = useSearchParams();
   const review = params.has("review");
-  return <Book key={String(review)} review={review} />;
+  // Signing out reloads whichever review page is open by then, even if the request outlived the one that sent it.
+  const [signOuts, setSignOuts] = useState(0);
+  return (
+    <Book
+      key={review ? `review-${signOuts}` : "public"}
+      review={review}
+      onSignedOut={() => setSignOuts((count) => count + 1)}
+    />
+  );
 }
 
-function Book({ review }: { review: boolean }) {
+function Book({ review, onSignedOut }: { review: boolean; onSignedOut: () => void }) {
   const [params] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState<Note[]>();
@@ -73,7 +81,7 @@ function Book({ review }: { review: boolean }) {
         setPreview(false);
       } else {
         await request({ body: { action, id } });
-        if (action.startsWith("logout")) setNotes(undefined);
+        if (action.startsWith("logout")) onSignedOut();
         else setNotes(await request({ review: true }));
       }
     } catch (err) {

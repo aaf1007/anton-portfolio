@@ -59,10 +59,19 @@ export function ownerAccess(config: OwnerConfig, req: IncomingMessage, res: Serv
     res.setHeader("Set-Cookie", cookie("guestbook-session", "", 0));
   }
 
-  /** Ends every session, for a lost device. The caller checks signedIn first. */
-  async function logoutEverywhere(db: Client): Promise<void> {
-    await db.execute("DELETE FROM owner_sessions");
+  /**
+   * Ends every session, for a lost device. The session is checked in the same statement, so a
+   * request whose session was just revoked can't end newer ones. Returns false if not signed in.
+   */
+  async function logoutEverywhere(db: Client): Promise<boolean> {
+    if (!sessionId) return false;
+    const result = await db.execute({
+      sql: "DELETE FROM owner_sessions WHERE EXISTS (SELECT 1 FROM owner_sessions WHERE id = ? AND expires > ?)",
+      args: [digest(sessionId), Date.now()],
+    });
+    if (!result.rowsAffected) return false;
     res.setHeader("Set-Cookie", cookie("guestbook-session", "", 0));
+    return true;
   }
 
   async function authenticate(db: Client): Promise<void> {

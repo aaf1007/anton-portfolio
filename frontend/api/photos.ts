@@ -139,7 +139,9 @@ export function photos(config: Config) {
         if (typeof data.id !== "string") return send(400, {});
         const row = (await db.execute({ sql: "SELECT url FROM photos WHERE id = ?", args: [data.id] })).rows[0];
         if (!row) return send(404, {});
-        if (uploads) await del(String(row.url), store);
+        // Keep the row until the file is gone, so a failed delete can be retried.
+        if (!config.blobStoreId) return send(503, { error: "Photo storage is not connected." });
+        await del(String(row.url), store);
         await db.execute({ sql: "DELETE FROM photos WHERE id = ?", args: [data.id] });
         return send(200, { ok: true });
       }

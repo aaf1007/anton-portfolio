@@ -112,6 +112,11 @@ test("signing out everywhere needs the owner and ends every session", async (t) 
   assert.equal((await call(everywhere, { cookie: first })).status, 200);
   for (const cookie of [first, second])
     assert.equal((await call(undefined, { url: review, cookie })).status, 401);
+
+  // A revoked session can't end one created after it.
+  const fresh = (await login(t, call))["Set-Cookie"][1].split(";")[0];
+  assert.equal((await call(everywhere, { cookie: first })).status, 401);
+  assert.equal((await call(undefined, { url: review, cookie: fresh })).status, 200);
 });
 
 test("owner sessions expire after one day", async (t) => {

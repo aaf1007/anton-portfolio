@@ -83,8 +83,8 @@ export function community(config: Config) {
         return send(200, { ok: true });
       }
       if (data.action === "logout-everywhere") {
-        if (!(await owner.signedIn(db))) return send(401, { error: "Sign in to end your other sessions." });
-        await owner.logoutEverywhere(db);
+        if (!(await owner.logoutEverywhere(db)))
+          return send(401, { error: "Sign in to end your other sessions." });
         return send(200, { ok: true });
       }
       if (data.action === "approve" || data.action === "delete") {
