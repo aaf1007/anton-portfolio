@@ -27,7 +27,7 @@ export default function BSCodePage() {
           { label: "Timeline", value: "April 1 2026 — 12 hours" },
           { label: "Role", value: "Team of 4 — frontend + AI" },
           { label: "Stack", value: "Next.js, Monaco, Gemini, Tailwind" },
-          { label: "Recognition", value: "🏆 Won SFU Surge SillyHacks 2026" },
+          { label: "Recognition", value: "Won SFU Surge SillyHacks 2026" },
         ]}
       >
         <Lede>
@@ -167,7 +167,7 @@ export default function BSCodePage() {
       <Section eyebrow="IMPACT">
         <ImpactList
           items={[
-            "🏆 Won the SillyHacks 2026 track at SFU Surge.",
+            "Won the SillyHacks 2026 track at SFU Surge.",
             "Shipped a working web IDE in 36 hours with three integrated panels.",
             "Demonstrated that a clear premise + polish beats a long feature list.",
             "Built a reusable pattern for embedding LLM context inside Monaco.",

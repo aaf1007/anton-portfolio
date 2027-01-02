@@ -1,4 +1,4 @@
-import { photoCaptions } from "@/data/portfolio";
+import { photoDetails } from "@/data/portfolio";
 import { useCallback, useEffect, useState } from "react";
 
 /**
@@ -7,11 +7,14 @@ import { useCallback, useEffect, useState } from "react";
  * - everything in src/assets/gallery/, bundled at build time. Files whose names start with a
  *   date (2026-10-15-sunset.jpg) come first, newest first; the rest follow alphabetically.
  */
-const found = import.meta.glob("../assets/gallery/*.{jpg,jpeg,png,webp,gif,avif,mp4,webm,mov,JPG,JPEG,PNG,WEBP,GIF,MP4,MOV}", {
-  eager: true,
-  query: "?url",
-  import: "default",
-}) as Record<string, string>;
+const found = import.meta.glob(
+  "../assets/gallery/*.{jpg,jpeg,png,webp,gif,avif,mp4,webm,mov,JPG,JPEG,PNG,WEBP,GIF,MP4,MOV}",
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  },
+) as Record<string, string>;
 
 export type Photo = {
   /** set on uploads: their row in /api/photos, used to delete them */
@@ -25,6 +28,8 @@ export type Photo = {
   /** a readable name: the caption, or the file name tidied up ("udon") */
   name: string;
   caption?: string;
+  taken?: string;
+  topic: string;
 };
 
 const DATED = /^(\d{4}-\d{2}-\d{2})[-_ ]?/;
@@ -33,7 +38,7 @@ export const photos: Photo[] = Object.entries(found)
   .map(([path, src]) => {
     const file = path.split("/").pop()!;
     const title = file.replace(DATED, "");
-    const caption = photoCaptions[file];
+    const { caption, topic } = photoDetails[file] ?? {};
     const bare = title.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
     return {
       file,
@@ -41,6 +46,8 @@ export const photos: Photo[] = Object.entries(found)
       kind: /\.(mp4|webm|mov)$/i.test(file) ? ("video" as const) : ("image" as const),
       title,
       name: caption ?? bare,
+      taken: file.match(DATED)?.[1],
+      topic: topic ?? "Life",
       caption,
     };
   })
@@ -56,7 +63,17 @@ type Upload = { id: string; url: string; kind: "image" | "video"; caption: strin
 export function fromUpload(row: Upload): Photo {
   const caption = row.caption ?? undefined;
   const ext = row.url.split(".").pop() ?? "";
-  return { id: row.id, file: row.id, src: row.url, kind: row.kind, title: (caption ?? row.taken) + "." + ext, name: caption ?? row.taken, caption };
+  return {
+    id: row.id,
+    file: row.id,
+    src: row.url,
+    kind: row.kind,
+    title: (caption ?? row.taken) + "." + ext,
+    name: caption ?? row.taken,
+    taken: row.taken,
+    topic: "Life",
+    caption,
+  };
 }
 
 async function loadUploads(): Promise<Photo[]> {

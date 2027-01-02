@@ -1,71 +1,6 @@
-/* Case studies styled in the Ink editorial language:
-   narrow 672px reading measure, lowercase / section labels,
-   hairline left borders, and quiet monochrome typography. */
-
 .cs {
   display: block;
   max-width: var(--ink-measure);
-}
-
-.cs-top {
-  margin-bottom: 1.75rem;
-}
-
-.cs-back {
-  display: inline-block;
-  margin-bottom: 1.5rem;
-  font-size: 13px;
-  color: var(--ink-faint);
-  text-decoration: none;
-}
-
-.cs-back:hover {
-  color: var(--ink-fg);
-  text-decoration: underline;
-  text-decoration-color: var(--ink-rule);
-  text-underline-offset: 3px;
-}
-
-.cs-meta-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 13px;
-  color: var(--ink-faint);
-  margin-bottom: 0.45rem;
-}
-
-.cs-meta-award {
-  color: var(--ink-fg);
-}
-
-.cs-title {
-  font-family: var(--ink-font);
-  font-size: 1.9rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-  color: var(--ink-fg);
-  margin: 0 0 0.75rem;
-}
-
-.cs-head-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.25rem;
-}
-
-.cs-head-sub .ink-tags {
-  margin-bottom: 0;
-}
-
-.cs-head-links {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
 }
 
 .cs-hero-media {
@@ -286,7 +221,7 @@
 .cs-rail {
   position: fixed;
   top: 50%;
-  left: max(24px, calc(50% - 336px - 220px));
+  right: 14px;
   z-index: 20;
   width: 170px;
   transform: translateY(-50%);
@@ -334,7 +269,7 @@
   background: var(--ink-fg);
 }
 
-@media (max-width: 1220px) {
+@media (max-width: 1540px) {
   .cs-rail {
     display: none;
   }
@@ -342,8 +277,13 @@
 
 /* ---- image zoom lightbox ---- */
 
-.cs-lightbox {
+.cs-lightbox[open] {
   position: fixed;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
   inset: 0;
   z-index: 95;
   display: flex;
@@ -354,12 +294,11 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   cursor: zoom-out;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  animation: image-zoom-in 0.2s ease;
 }
 
-.cs-lightbox.is-visible {
-  opacity: 1;
+@keyframes image-zoom-in {
+  from { opacity: 0; }
 }
 
 .cs-lightbox img {

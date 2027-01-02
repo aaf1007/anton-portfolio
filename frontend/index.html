@@ -6,13 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>anton florendo</title>
     <meta name="description" content="Anton Florendo — data science student at SFU and software engineer intern at SAP, building full-stack products and practical AI tools." />
-    <meta name="theme-color" content="#060606" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="theme-color" content="#191919" />
     <link rel="preconnect" href="https://abacus.jasoncameron.dev" crossorigin />
     <script>
       // the theme lands before the first paint: the saved choice, else dark
@@ -20,6 +14,9 @@
         document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
       } catch {
         document.documentElement.dataset.theme = "dark";
+      }
+      if (document.documentElement.dataset.theme === "light") {
+        document.querySelector('meta[name="theme-color"]').content = "#ffffff";
       }
     </script>
   </head>

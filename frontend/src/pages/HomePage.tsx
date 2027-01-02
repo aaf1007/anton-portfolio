@@ -1,180 +1,71 @@
 import Activity from "@/components/site/Activity";
-import Presence from "@/components/site/Presence";
 import Stack from "@/components/site/Stack";
-import { BookOpen } from "lucide-react";
-import DemoModal from "@/components/site/DemoModal";
 import HighFive from "@/components/site/HighFive";
-import ProjectItem from "@/components/site/ProjectItem";
-import {
-  agentSkills,
-  caseStudyEntries,
-  education,
-  experience,
-  introBio,
-  leadership,
-  links,
-  news,
-  openSource,
-  profile,
-  projects,
-  type Experience,
-  type Project,
-} from "@/data/portfolio";
+import Projects from "@/components/workspace/Projects";
+import ExperienceTable from "@/components/workspace/ExperienceTable";
+import { ArrowUpRight, FileText, Mail, MessageCircle } from "lucide-react";
+import { agentSkills, caseStudyEntries, introBio, links, news, openSource, profile } from "@/data/portfolio";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const newsPreviewCount = 4;
 const skillsPreviewCount = 4;
-const featuredProjects = [...projects].reverse().filter((p) => p.featured);
-
-function ExperienceEntry({ job }: { job: Experience }) {
-  return (
-    <div className="ink-exp">
-      {job.logo && (
-        <img
-          className={job.logoBleed ? "ink-exp-logo ink-exp-logo--bleed" : "ink-exp-logo"}
-          src={job.logo}
-          alt=""
-          width={28}
-          height={28}
-          aria-hidden="true"
-        />
-      )}
-      <div className="ink-exp-body">
-        <div className="ink-exp-head">
-          {job.url ? (
-            <a
-              href={job.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ink-exp-org"
-            >
-              {job.org}
-            </a>
-          ) : (
-            <span className="ink-exp-org">{job.org}</span>
-          )}
-          <span className="ink-exp-when">{job.dates}</span>
-        </div>
-        <div className="ink-exp-role">
-          {job.role}
-          {job.employmentType && <> &middot; {job.employmentType}</>}
-          {job.location && <> &middot; {job.location}</>}
-        </div>
-        {job.points.length > 0 && (
-          <ul className="ink-exp-points">
-            {job.points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export default function HomePage() {
+  const { hash } = useLocation();
   const [newsExpanded, setNewsExpanded] = useState(false);
   const [skillsExpanded, setSkillsExpanded] = useState(false);
-  const [demoProject, setDemoProject] = useState<Project | null>(null);
 
   return (
     <>
+      <section aria-labelledby="sec-about">
+        <h2 id="sec-about" className="ink-label ink-label--first">
+          About me
+        </h2>
+        <p className="ink-intro">{introBio}</p>
+        <p className="ink-status">
+          <span className="ink-status-dot" aria-hidden />
+          {profile.status}
+        </p>
+      </section>
+      <ExperienceTable key={hash} />
+      <div className="home-blocks">
+        <section className="home-links">
+          <h2>links</h2>
+          <Link to="/resume">
+            <FileText />
+            résumé
+          </Link>
+          <a href={links.github} target="_blank" rel="noreferrer">
+            <ArrowUpRight />
+            github
+          </a>
+          <a href={links.linkedin} target="_blank" rel="noreferrer">
+            <ArrowUpRight />
+            linkedin
+          </a>
+          <a href={"mailto:" + links.email}>
+            <Mail />
+            email
+          </a>
+          <Link to="/guestbook">
+            <MessageCircle />
+            guestbook
+          </Link>
+          <HighFive />
+        </section>
+        <section aria-labelledby="sec-projects">
+          <h2 id="sec-projects">projects</h2>
+          <Projects compact />
+        </section>
+      </div>
       <div className="home-layout">
         <div className="home-main">
-          <div className="ink-prose">
-            <p className="ink-intro">{introBio}</p>
-            <p className="ink-status">
-              <span className="ink-status-dot" aria-hidden="true" />
-              <span>{profile.status}</span>
-            </p>
-            <div className="home-actions">
-              <HighFive />
-              <Link to="/guestbook" className="guest-link"><BookOpen size={15} aria-hidden />guestbook</Link>
-              <Presence />
-            </div>
-          </div>
-
-          <section aria-labelledby="sec-experience">
-            <h2 id="sec-experience" className="ink-label">
-              Experience
-            </h2>
-            {experience.map((job) => (
-              <ExperienceEntry key={`${job.org}-${job.dates}`} job={job} />
-            ))}
-          </section>
-
-          <section aria-labelledby="sec-leadership">
-            <h2 id="sec-leadership" className="ink-label">
-              Leadership
-            </h2>
-            {leadership.map((item) => (
-              <ExperienceEntry key={`${item.org}-${item.dates}`} job={item} />
-            ))}
-          </section>
-
-          <section aria-labelledby="sec-education">
-            <h2 id="sec-education" className="ink-label">
-              Education
-            </h2>
-            {education.map((ed) => (
-              <div key={ed.school} className="ink-exp">
-                {ed.logo && (
-                  <img
-                    className="ink-exp-logo"
-                    src={ed.logo}
-                    alt=""
-                    width={28}
-                    height={28}
-                    aria-hidden="true"
-                  />
-                )}
-                <div className="ink-exp-body">
-                  <div className="ink-exp-head">
-                    {ed.url ? (
-                      <a
-                        href={ed.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ink-exp-org"
-                      >
-                        {ed.school}
-                      </a>
-                    ) : (
-                      <span className="ink-exp-org">{ed.school}</span>
-                    )}
-                    {ed.note && <span className="ink-exp-when">{ed.note}</span>}
-                  </div>
-                  <div className="ink-exp-role">
-                    {ed.program}
-                    {ed.location ? ` · ${ed.location}` : ""}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </section>
-
           <section aria-labelledby="sec-stack">
-            <h2 id="sec-stack" className="ink-label">Tech stack</h2>
+            <h2 id="sec-stack" className="ink-label">
+              Tech stack
+            </h2>
             <Stack />
-          </section>
-
-          <section aria-labelledby="sec-projects">
-            <div className="ink-label-row">
-              <h2 id="sec-projects" className="ink-label">
-                Projects
-              </h2>
-              <Link to="/projects" className="ink-label-more">
-                all {projects.length} projects &rarr;
-              </Link>
-            </div>
-            {featuredProjects.map((project) => (
-              <ProjectItem
-                key={project.title}
-                project={project}
-                onOpenDemo={setDemoProject}
-              />
-            ))}
           </section>
 
           <section aria-labelledby="sec-open-source">
@@ -207,34 +98,30 @@ export default function HomePage() {
             </h2>
             <article className="ink-item">
               <div className="ink-item-head">
-                <h3>
-                  <a href={links.loopy} target="_blank" rel="noopener noreferrer">
-                    Loopy
-                  </a>
-                </h3>
-              </div>
-              <p className="ink-item-desc">This is what I’m currently using to do all my development in.</p>
-            </article>
-            <article className="ink-item">
-              <div className="ink-item-head">
                 <h3>ant-skills</h3>
                 <span className="ink-item-meta">{agentSkills.length} agent skills</span>
               </div>
               <p className="ink-item-desc">
-                I built this open-source collection to share how I write, review, and learn from code.
-                The skills work with Claude Code, Codex, Cursor, and other agents that support the same format.
+                I built this open-source collection to share how I write, review, and learn from code. The
+                skills work with Claude Code, Codex, Cursor, and other agents that support the same format.
               </p>
               <dl className="agent-skills" id="skills-list">
-                {(skillsExpanded ? agentSkills : agentSkills.slice(0, skillsPreviewCount)).map(({ name, description }) => (
-                  <div key={name}>
-                    <dt>
-                      <a href={`${links.antSkills}/tree/main/skills/${name}`} target="_blank" rel="noopener noreferrer">
-                        {name}
-                      </a>
-                    </dt>
-                    <dd>{description}</dd>
-                  </div>
-                ))}
+                {(skillsExpanded ? agentSkills : agentSkills.slice(0, skillsPreviewCount)).map(
+                  ({ name, description }) => (
+                    <div key={name}>
+                      <dt>
+                        <a
+                          href={`${links.antSkills}/tree/main/skills/${name}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {name}
+                        </a>
+                      </dt>
+                      <dd>{description}</dd>
+                    </div>
+                  ),
+                )}
               </dl>
               {agentSkills.length > skillsPreviewCount && (
                 <button
@@ -248,12 +135,7 @@ export default function HomePage() {
                 </button>
               )}
               <p className="ink-item-links">
-                <a
-                  href={links.antSkills}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ink-link-action"
-                >
+                <a href={links.antSkills} target="_blank" rel="noopener noreferrer" className="ink-link-action">
                   github.com/aaf1007/ant-skills
                 </a>
               </p>
@@ -281,10 +163,7 @@ export default function HomePage() {
           </h2>
           <ul className="ink-news" id="news-list">
             {(newsExpanded ? news : news.slice(0, newsPreviewCount)).map((item, i) => (
-              <li
-                key={`${item.date}-${i}`}
-                className={item.featured ? "ink-news-featured" : undefined}
-              >
+              <li key={`${item.date}-${i}`} className={item.featured ? "ink-news-featured" : undefined}>
                 <span className="ink-news-date">{item.date}</span>
                 <span className="ink-news-body">{item.body}</span>
               </li>
@@ -304,14 +183,6 @@ export default function HomePage() {
           <Activity compact />
         </aside>
       </div>
-
-      {demoProject?.video && (
-        <DemoModal
-          title={demoProject.title}
-          src={demoProject.video}
-          onClose={() => setDemoProject(null)}
-        />
-      )}
     </>
   );
 }
