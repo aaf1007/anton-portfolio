@@ -12,7 +12,7 @@ export const flipTheme = () => {
     document.documentElement.dataset.theme = next;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", next === "dark" ? "#060606" : "#fbfaf8");
+      ?.setAttribute("content", next === "dark" ? "#191919" : "#ffffff");
     window.dispatchEvent(new Event(THEME_EVENT));
   };
   try {

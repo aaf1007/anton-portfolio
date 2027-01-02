@@ -1,3 +1,4 @@
+import { ProjectProperties } from "@/components/site/ProjectItem";
 import { projects } from "@/data/portfolio";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -16,20 +17,12 @@ function useProject() {
   return projects.find((p) => p.caseStudy === pathname);
 }
 
-/** Long-form case study shell in the Ink editorial style. */
 export function CaseStudy({ children }: { children: ReactNode }) {
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
-  const [shown, setShown] = useState(false);
+  const lightbox = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!zoom) return;
-    const frame = requestAnimationFrame(() => setShown(true));
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShown(false);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("keydown", onKey);
-    };
+    if (zoom) lightbox.current?.showModal();
   }, [zoom]);
 
   return (
@@ -43,22 +36,22 @@ export function CaseStudy({ children }: { children: ReactNode }) {
       {children}
       {zoom &&
         createPortal(
-          <div
-            className={`cs-lightbox${shown ? " is-visible" : ""}`}
-            role="dialog"
+          <dialog
+            ref={lightbox}
+            className="cs-lightbox"
             aria-label={zoom.alt || "Image"}
-            onClick={() => setShown(false)}
-            onTransitionEnd={() => !shown && setZoom(null)}
+            onClick={() => lightbox.current?.close()}
+            onClose={() => setZoom(null)}
           >
             <img src={zoom.src} alt={zoom.alt} />
-          </div>,
+          </dialog>,
           document.body,
         )}
     </article>
   );
 }
 
-/** Quiet left-margin TOC rail on wide screens. */
+/** Section navigation for wide screens. */
 function Rail() {
   const [items, setItems] = useState<{ id: string; label: string }[]>([]);
   const [active, setActive] = useState("");
@@ -137,61 +130,32 @@ function Rail() {
   );
 }
 
-/** Back link, title, subtle meta row, and hero screenshot. */
 export function Hero({ src, alt, title }: { src: string; alt: string; title: string }) {
   const project = useProject();
 
   return (
     <>
       {createPortal(<Rail />, document.body)}
-      <div className="cs-top">
-        <Link to="/projects" className="cs-back">
-          &larr; projects
-        </Link>
-        {project && (
-          <p className="cs-meta-line">
-            <span>{project.dates}</span>
-            <span>&middot;</span>
-            <span>{project.context}</span>
-            {project.award && (
-              <>
-                <span>&middot;</span>
-                <span className="cs-meta-award">{project.award}</span>
-              </>
+      {project && (
+        <>
+          <ProjectProperties project={project} />
+          <div className="ink-item-links">
+            {project.live && (
+              <a href={project.live} {...ext}>
+                Live project ↗
+              </a>
             )}
-          </p>
-        )}
-        <h1 className="cs-title">{project?.title ?? title}</h1>
-        {project && (
-          <div className="cs-head-sub">
-            <div className="ink-tags">
-              {project.stack.map((t) => (
-                <span key={t} className="ink-tag">
-                  {t}
-                </span>
-              ))}
-            </div>
-            {(project.live || project.github) && (
-              <div className="cs-head-links">
-                {project.live && (
-                  <a href={project.live} {...ext} className="ink-link-action">
-                    live
-                  </a>
-                )}
-                {project.github && (
-                  <a href={project.github} {...ext} className="ink-link-action">
-                    source
-                  </a>
-                )}
-              </div>
+            {project.github && (
+              <a href={project.github} {...ext}>
+                Source ↗
+              </a>
             )}
           </div>
-        )}
-      </div>
-
-      <div className="cs-hero-media">
+        </>
+      )}
+      <figure className="cs-hero-media" aria-label={title}>
         <img src={src} alt={alt} className="cs-expandable" />
-      </div>
+      </figure>
     </>
   );
 }
@@ -205,13 +169,7 @@ function Chapter({ id, label, children }: { id: string; label: string; children:
   );
 }
 
-export function Intro({
-  meta,
-  children,
-}: {
-  meta: { label: string; value: string }[];
-  children: ReactNode;
-}) {
+export function Intro({ meta, children }: { meta: { label: string; value: string }[]; children: ReactNode }) {
   return (
     <Chapter id="tldr" label="tl;dr">
       <div className="cs-prose">{children}</div>
@@ -328,9 +286,7 @@ export function BackLink() {
   const project = useProject();
   const studies = projects.filter((p) => p.caseStudy).reverse();
   const at = studies.findIndex((p) => p === project);
-  const next = [1, 2]
-    .map((k) => studies[(at + k) % studies.length])
-    .filter((p) => p && p !== project);
+  const next = [1, 2].map((k) => studies[(at + k) % studies.length]).filter((p) => p && p !== project);
 
   return (
     <>
@@ -349,7 +305,9 @@ export function BackLink() {
             {next.map((p) => (
               <li key={p.title}>
                 <span className="ink-post-date">{p.dates}</span>
-                <Link to={p.caseStudy!}>{p.title} &mdash; {p.shortDescription}</Link>
+                <Link to={p.caseStudy!}>
+                  {p.title} &mdash; {p.shortDescription}
+                </Link>
               </li>
             ))}
           </ul>

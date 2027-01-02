@@ -1,18 +1,11 @@
 /* Navigation and site search */
-.nav-tools,
 .command-trigger,
 .command-input,
-.home-actions,
-.guest-link,
 .presence,
 .stack,
 .stack a {
   display: flex;
   align-items: center;
-}
-.nav-tools {
-  margin-left: auto;
-  gap: 10px;
 }
 .command-trigger {
   gap: 8px;
@@ -30,39 +23,6 @@
 }
 .command-trigger kbd {
   font: 12px var(--ink-mono);
-}
-.ink-container:not(.ink-container--home):not(.ink-container--wide) .ink-title-nav {
-  order: 2;
-  width: 100%;
-  margin-top: 8px;
-}
-@media (max-width: 950px) {
-  .ink-title-nav {
-    order: 2;
-    width: 100%;
-    margin-top: 8px;
-  }
-}
-@media (max-width: 480px) {
-  .command-trigger kbd {
-    display: none;
-  }
-  .command-trigger {
-    border: 0;
-    padding: 8px;
-  }
-  .nav-tools {
-    gap: 1px;
-  }
-  .ink-title {
-    column-gap: 4px;
-  }
-  .ink-title-nav {
-    gap: 6px 11px;
-  }
-  .ink-title-name {
-    font-size: clamp(21px, 6.4vw, 27px);
-  }
 }
 .command-dialog {
   width: min(94vw, 530px);
@@ -154,23 +114,8 @@ body:has(.command-dialog[open]) {
 }
 
 /* Home and build notes */
-.home-actions {
-  flex-wrap: wrap;
-  gap: 10px 20px;
-  margin: 0.2rem 0 0.5rem;
-}
-.home-actions .ink-hf {
-  margin: 0;
-}
 .ink-hf-sub:empty {
   position: absolute;
-}
-.guest-link {
-  font-size: 15px;
-  gap: 7px;
-}
-.guest-link svg {
-  color: var(--ink-muted);
 }
 .presence {
   font-size: 13px;
@@ -233,10 +178,6 @@ a.ink-tag:hover {
   color: var(--ink-fg);
   text-decoration: underline;
 }
-.selected-tech {
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
 
 /* Public activity */
 .github-activity {
@@ -267,6 +208,7 @@ a.ink-tag:hover {
   gap: var(--cell-gap);
 }
 .activity-months {
+  white-space: nowrap;
   color: var(--ink-muted);
   font-size: 11px;
   line-height: 1;
@@ -381,10 +323,6 @@ a.ink-tag:hover {
   color: var(--ink-muted);
   font-size: 14px;
 }
-.note-form label span {
-  float: right;
-  font-size: 12px;
-}
 .note-form input,
 .note-form textarea {
   display: block;
@@ -402,19 +340,21 @@ a.ink-tag:hover {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
 }
 .note-icons button {
-  font-size: 19px;
+  display:grid;
+  place-items:center;
+  color:var(--ink-faint);
   border: 1px solid transparent;
   background: transparent;
-  width: 38px;
-  height: 38px;
-  border-radius: 7px;
+  width: 31px;
+  height: 31px;
+  border-radius: 5px;
   cursor: pointer;
 }
 .note-icons button[aria-pressed="true"],
 .note-icons button:hover {
+  color:var(--ink-fg);
   background: var(--ink-rule);
   border-color: var(--ink-rule);
 }
@@ -533,10 +473,6 @@ a.ink-tag:hover {
   margin: 6px 0 0;
   flex: none;
 }
-.life-add {
-  display: inline-block;
-  margin-top: 1.5rem;
-}
 .ink-photo-item {
   position: relative;
 }
@@ -556,3 +492,40 @@ a.ink-tag:hover {
 .ink-photo-delete:focus-visible {
   background: #b4402e;
 }
+
+
+.guestbook form {
+  padding: 14px 16px;
+  border: 1px solid var(--ink-rule);
+  border-radius: 9px;
+  font: 14px/1.5 var(--ink-font);
+}
+.guestbook form:focus-within { border-color: var(--ink-faint); }
+.guestbook .comment-name, .comment-actions, .comment-tools {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.guestbook form input, .guestbook form textarea {
+  background:none;
+  border:none;
+  padding:4px;
+  margin:0;
+  font-size:15px;
+}
+.guestbook .comment-name svg { flex:none; }
+.guestbook .note strong svg { display:inline; vertical-align:-3px; margin-right:3px; color:var(--ink-muted); }
+.guestbook .comment-name input { font-weight:600; }
+.guestbook form textarea { margin:8px 0; }
+.comment-tools, .comment-actions {
+  justify-content:space-between;
+  flex-wrap:wrap;
+  color:var(--ink-faint);
+  font-size:12px;
+}
+.comment-actions { margin-top:12px; padding-top:12px; border-top:1px solid var(--ink-rule); }
+.comment-actions small { margin:0; font-size:12px; }
+.comment-actions .db-primary { margin-left:auto; padding:6px 11px; }
+.guestbook .note-form .note { border:0; padding-top:0; }
+.guestbook .note { font:15px/1.5 var(--ink-font); }
+.guestbook .note p { margin-left:24px; }

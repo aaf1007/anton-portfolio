@@ -29,6 +29,8 @@ import {
 
 export type Project = {
   title: string;
+  aliases?: string[];
+  category: string;
   description: ReactNode;
   shortDescription: string;
   /** editorial paragraph shown in the Ink project list */
@@ -37,6 +39,8 @@ export type Project = {
   featured?: boolean;
   /** card / hero image (root-relative path) */
   image?: string;
+  imageFit?: "contain";
+  screenshots?: { src: string; alt: string }[];
   /** a screen recording: opens in the demo modal (and serves as hover preview if no image) */
   video?: string;
   stack: string[];
@@ -68,7 +72,7 @@ export type Experience = {
   role: string;
   employmentType?: string;
   logo?: string;
-  /** full-bleed logo tile without extra white padding (e.g. Loopy app icon) */
+  /** full-bleed logo tile without extra white padding */
   logoBleed?: boolean;
   org: string;
   url?: string;
@@ -101,7 +105,7 @@ export const links = {
   splice: "https://github.com/aaf1007/splice",
   sfuSimulator: "https://github.com/aaf1007/sfusimulator",
   connect2: "https://github.com/aaf1007/connect2",
-  loopy: "https://www.buildloopy.dev/",
+  big0: "https://github.com/aaf1007/Big0",
   email: "antonflorendo7@gmail.com",
   resume: "/resume",
   resumePdf: "/resume.pdf",
@@ -136,13 +140,13 @@ export const profile: {
   location: "Greater Vancouver Metropolitan Area",
   status: "interning at sap · building projects · swarming agents",
   banner: "/banner.jpg",
-  avatar: "/about-me.jpg",
+  avatar: "/anton-florendo.jpg",
 };
 
 /** The home page's bio paragraph (Ink editorial intro). */
 export const introBio: ReactNode = (
   <>
-    Hi! I&rsquo;m Anton a third year data science student at{" "}
+    Hi! I&rsquo;m Anton, a third-year data science student at{" "}
     <a href="https://www.sfu.ca/" target="_blank" rel="noopener noreferrer">
       Simon Fraser University
     </a>
@@ -150,11 +154,11 @@ export const introBio: ReactNode = (
     <a href="https://www.sap.com/" target="_blank" rel="noopener noreferrer">
       SAP
     </a>{" "}
-    in Vancouver, where I most recently helped launch an AI documentation workspace serving 20,000 API requests on the first day of launch. On the side, I&rsquo;m building{" "}
-    <a href={links.loopy} target="_blank" rel="noopener noreferrer">
-      Loopy
+    in Vancouver, where I most recently helped launch an AI documentation workspace serving 20,000 API requests on the first day of launch. On the side, I built{" "}
+    <a href={links.big0} target="_blank" rel="noopener noreferrer">
+      Big0
     </a>
-    , my own ade where I do all of my coding. I am always looking to expand my network so feel free to connect through {" "}
+    , an iPhone app that helps me stay focused while I practice coding. Feel free to reach out by{" "}
     <a href={`mailto:${links.email}`}>email</a> or{" "}
     <a href={links.linkedin} target="_blank" rel="noopener noreferrer">
       LinkedIn
@@ -167,7 +171,7 @@ export const introBio: ReactNode = (
 export const about: ReactNode[] = [
   <>
     I&rsquo;m an <strong>AI-native software engineer</strong> obsessed with better developer workflows and practical AI
-    tools — from <a href={links.loopy} target="_blank" rel="noopener noreferrer">Loopy</a> and{" "}
+    tools — from{" "}
     <a href={links.antSkills} target="_blank" rel="noopener noreferrer">ant-skills</a> to{" "}
     <Link to="/projects/verifai">browser extensions</Link> and{" "}
     <Link to="/projects/careerconnect">matching engines</Link>.
@@ -301,6 +305,7 @@ export const skillGroups: { label: string; items: string[] }[] = [
 export const projects: Project[] = [
   {
     title: "Statify",
+    category: "Web",
     shortDescription:
       "Full-stack music analytics dashboard for surfacing Spotify listening patterns across configurable time ranges.",
     summary:
@@ -324,6 +329,7 @@ export const projects: Project[] = [
   },
   {
     title: "Rubik's Cube Solver",
+    category: "School",
     shortDescription:
       "Java implementation of Kociemba's two-phase algorithm — solves any valid cube in under a second, in 20–25 moves.",
     summary:
@@ -357,6 +363,7 @@ export const projects: Project[] = [
   },
   {
     title: "SFU CareerConnect",
+    category: "Web",
     shortDescription:
       "AI-powered internship matching platform ranking live postings against coursework and resume context.",
     summary:
@@ -384,6 +391,7 @@ export const projects: Project[] = [
   },
   {
     title: "PantryPal",
+    category: "Web",
     shortDescription:
       "AI-powered recipe generation app that turns available ingredients into structured meal suggestions.",
     summary:
@@ -408,6 +416,7 @@ export const projects: Project[] = [
   },
   {
     title: "Stock Market Predictor",
+    category: "AI / ML",
     shortDescription:
       "Per-ticker ML pipeline forecasting next-day close prices, served through a FastAPI backend that caches and auto-retrains its models.",
     summary:
@@ -440,6 +449,7 @@ export const projects: Project[] = [
   },
   {
     title: "SFU MyProfessor",
+    category: "Extension",
     shortDescription:
       "Chrome extension that injects Rate My Professor context directly into SFU MySchedule.",
     summary:
@@ -466,6 +476,7 @@ export const projects: Project[] = [
   },
   {
     title: "VerifAI",
+    category: "Extension",
     shortDescription:
       "Chrome extension and FastAPI backend for instant AI fact-checking with verdicts, confidence, and cited sources.",
     summary:
@@ -490,6 +501,7 @@ export const projects: Project[] = [
   },
   {
     title: "Breast Cancer Diagnostic Classifier",
+    category: "AI / ML",
     shortDescription:
       "Machine-learning classifier comparison for breast tumor diagnosis, tuned to prioritize recall.",
     summary:
@@ -514,6 +526,7 @@ export const projects: Project[] = [
   },
   {
     title: "BSCode",
+    category: "Hackathon",
     shortDescription:
       "Web-based code editor with Monaco, Gemini chat, and intentionally chaotic focus tools.",
     summary:
@@ -543,6 +556,7 @@ export const projects: Project[] = [
   },
   {
     title: "Solar Calculator & Recommendation System",
+    category: "Client",
     shortDescription:
       "MPPT solar charge controller calculator and recommendation system built for Xantrex Technology.",
     summary:
@@ -568,7 +582,40 @@ export const projects: Project[] = [
     tint: "#e2e9f1",
   },
   {
+    title: "Library Management System",
+    category: "Database",
+    shortDescription: "A command-line library catalog and lending system.",
+    summary:
+      "I modeled a library in SQLite and built a Python interface for its members. They can search the catalog, check out and return items, request new titles, and register for events. The same database tracks donations and volunteer shifts.",
+    description: "A Python command-line app for library members, backed by SQLite.",
+    image: "/thumbs/library-erd.png",
+    imageFit: "contain",
+    stack: ["Python", "SQLite", "Jupyter"],
+    github: "https://github.com/aaf1007/db-proj",
+    inProgress: false,
+    dates: "Aug 2026",
+    context: "Personal",
+    tint: "#f3faff",
+  },
+  {
+    title: "Shoal",
+    category: "Developer tools",
+    shortDescription: "Coordinate a team's coding agents through GitHub.",
+    summary:
+      "At StormHacks, three of us had coding agents working in the same repository. I built Shoal so we could see who had claimed each issue, what had merged, and where to pick up after a session ended. A shell script gathers that information from GitHub and our shared work logs.",
+    description: "A team workflow built around GitHub Issues, a feature board, and per-person work logs.",
+    image: "/thumbs/shoal.png",
+    imageFit: "contain",
+    stack: ["Bash", "Git", "GitHub CLI", "Markdown"],
+    github: "https://github.com/aaf1007/shoal",
+    inProgress: false,
+    dates: "Oct 2026",
+    context: "StormHacks 2026",
+    tint: "#011527",
+  },
+  {
     title: "Syllabyss",
+    category: "Hackathon",
     shortDescription:
       "Turns your own course notes into pixel-art study games — rarer answers sink deeper.",
     summary:
@@ -598,40 +645,54 @@ export const projects: Project[] = [
     tint: "#dce4f3",
   },
   {
-    title: "Loopy",
-    featured: true,
-    shortDescription:
-      "The calm control room for running Claude Code, Codex, Cursor, and ACP coding agents in parallel.",
+    title: "ant-skills",
+    category: "Developer tools",
+    shortDescription: "Reusable instructions for coding agents.",
     summary:
-      "The calm control room for your coding agents. A graph-based workflow engine hands work between coding agents and human reviewers, with retries, revisions and nested runs. Concurrent agents edit in isolated Git worktrees, sessions survive a server restart, and every MCP tool call from Claude Code and Codex is checked against per-tool permissions on the host.",
-    description: (
-      <ul className="space-y-1 pl-5 list-disc">
-        <li>
-          Automated handoffs between coding agents and human reviewers with a <strong>graph-based workflow engine</strong>{" "}
-          that passed end-to-end engineering workflows covering retries, revisions and nested runs.
-        </li>
-        <li>
-          Kept edits to the same file isolated across 4 concurrent coding agents using <strong>Git worktrees</strong>,
-          and verified all 4 sessions reopened after a server restart in a replay test.
-        </li>
-        <li>
-          Enforced per-tool <strong>MCP</strong> permissions for Claude Code and Codex by checking each request on the
-          host, keeping private agent memory separate from shared project context.
-        </li>
-      </ul>
-    ),
-    image: "/thumbs/loopy.png",
-    stack: ["TypeScript", "Node.js", "React", "Electron", "Claude Agent SDK", "MCP", "SQLite"],
-    live: "https://www.buildloopy.dev/",
-    github: "https://github.com/aaf1007/loopy",
+      "I turned the workflows I use for code review, debugging, and learning a codebase into a collection of skills. Each skill lives in its own folder, so I can use the same instructions across Claude Code, Codex, and Cursor.",
+    description: "An open-source collection of skills for coding agents.",
+    stack: ["Markdown", "Python", "Git"],
+    github: links.antSkills,
     inProgress: true,
-    dates: "Nov 2026 – Present",
-    context: "Personal · In Progress",
-    contextIcon: "/loopy-logo.svg",
-    tint: "#0e0e0e",
+    dates: "Oct 2026 – Present",
+    context: "Open source",
+    tint: "#272727",
+  },
+  {
+    title: "Chewws",
+    category: "iOS",
+    shortDescription: "A recipe library, pantry, and shopping list for iPhone.",
+    summary:
+      "Chewws keeps recipes and groceries together. You can search what you’ve saved, mark dishes you want to cook, and see which recipes need each item on your shopping list. I built the iPhone app with Expo and used Supabase for accounts and data.",
+    description: "A React Native recipe organizer with pantry and shopping lists.",
+    image: "/thumbs/chewws.webp",
+    imageFit: "contain",
+    stack: ["TypeScript", "React Native", "Expo", "Supabase"],
+    github: "https://github.com/aaf1007/chewws-app",
+    inProgress: true,
+    dates: "Oct – Nov 2026",
+    context: "Personal",
+    tint: "#1c2530",
+  },
+  {
+    title: "Roadmap for LeetCode",
+    category: "Extension",
+    shortDescription: "Turn a LeetCode problem list into a roadmap by topic.",
+    summary:
+      "I built a Chrome extension that groups problems by topic and shows progress on each one. It uses the list already open in LeetCode. If you move a problem to a different topic, Chrome syncs that choice across your devices.",
+    description: "A topic roadmap for LeetCode lists with progress tracking and custom grouping.",
+    image: "/thumbs/roadmap.png",
+    imageFit: "contain",
+    stack: ["TypeScript", "React", "WXT", "Chrome Extensions"],
+    github: "https://github.com/aaf1007/leetcode-mapper",
+    inProgress: false,
+    dates: "Nov 2026",
+    context: "Personal",
+    tint: "#e7e7ff",
   },
   {
     title: "Connect2",
+    category: "Web",
     shortDescription: "A résumé editor for job applications.",
     summary:
       "I’m building Connect2 to help job seekers tailor a résumé to a job posting. The goal is to see which requirements your experience covers, review each edit, and export a PDF while keeping your original résumé intact.",
@@ -646,6 +707,7 @@ export const projects: Project[] = [
   },
   {
     title: "SFU Simulator",
+    category: "3D",
     shortDescription: "A 3D walk through SFU’s Burnaby campus.",
     summary:
       "Explore Simon Fraser University in your browser. Start by the reflecting pond in the Academic Quadrangle, walk into a lecture theatre, or search for a room and jump straight there.",
@@ -661,6 +723,7 @@ export const projects: Project[] = [
   },
   {
     title: "Splice",
+    category: "Developer tools",
     featured: true,
     shortDescription: "Shared project memory for AI coding agents.",
     summary:
@@ -675,6 +738,7 @@ export const projects: Project[] = [
   },
   {
     title: "Prune",
+    category: "3D",
     shortDescription: "A 3D voxel bonsai that is a neural network.",
     summary:
       "A bonsai grown by a neural network. Drag through it to cut a branch and the tree grows itself back. Each cell follows the same 19,392 weights, and a built-in lab lets you switch off parts of the network and retrain it in your browser.",
@@ -689,6 +753,7 @@ export const projects: Project[] = [
   },
   {
     title: "Snoodle",
+    category: "iOS",
     featured: true,
     shortDescription: "A cozy apartment and minigames for two.",
     summary:
@@ -704,6 +769,7 @@ export const projects: Project[] = [
   },
   {
     title: "Offstage",
+    category: "macOS",
     shortDescription: "Virtual displays where AI agents test Mac apps.",
     summary:
       "Lets two AI agents test different Mac apps at the same time while I keep working. Each agent gets its own virtual display and controls one app over MCP, without moving my pointer or using my keyboard.",
@@ -717,6 +783,7 @@ export const projects: Project[] = [
   },
   {
     title: "beli-mcp",
+    category: "Developer tools",
     shortDescription: "Ask an AI assistant about your restaurant history.",
     summary:
       "An MCP server for asking an AI assistant where I ate, how I scored it and which saved places I still haven’t tried. It’s read-only, and the records stay on my computer.",
@@ -730,6 +797,8 @@ export const projects: Project[] = [
   },
   {
     title: "Cue",
+    image: "/thumbs/cue.png",
+    category: "macOS",
     featured: true,
     shortDescription: "An AI-native video editor for Mac.",
     summary:
@@ -741,6 +810,27 @@ export const projects: Project[] = [
     dates: "Dec 2026 – Present",
     context: "Personal",
     tint: "#dfe3ea",
+  },
+  {
+    title: "Big0",
+    aliases: ["BigO"],
+    category: "iOS",
+    featured: true,
+    shortDescription: "Unblock distracting apps by solving coding problems.",
+    summary:
+      "I built Big0 to make time for coding practice. Pick the apps to block, set a schedule, and choose a solve goal. Big0 checks accepted submissions on LeetCode and NeetCode, counts duplicate solves only once, and restores access when you hit your goal or the session ends.",
+    description: "An iPhone focus app with coding drills, spaced review, and Screen Time controls.",
+    screenshots: [
+      { src: "/thumbs/big0-apps.png", alt: "Selecting apps to block during a Big0 session" },
+      { src: "/thumbs/big0-practice.png", alt: "Practicing a Python expression for Two Sum" },
+      { src: "/thumbs/big0-verify.png", alt: "Reviewing first attempts before submitting a solution" },
+    ],
+    stack: ["Swift", "SwiftUI", "Screen Time", "FamilyControls", "DeviceActivity"],
+    github: links.big0,
+    inProgress: true,
+    dates: "Dec 2026 – Present",
+    context: "Personal",
+    tint: "#0d0d10",
   },
 ];
 
@@ -765,6 +855,16 @@ export const openSource: { project: string; url: string; date: string; descripti
 ];
 
 export const news: NewsItem[] = [
+  {
+    date: "Jan 2027",
+    featured: true,
+    body: (
+      <>
+        I published the code for <a href={links.big0} target="_blank" rel="noopener noreferrer"><strong>Big0</strong></a>,
+        my iPhone app that blocks distractions while I work toward a LeetCode or NeetCode goal.
+      </>
+    ),
+  },
   {
     date: "Dec 2026",
     featured: true,
@@ -809,12 +909,7 @@ export const news: NewsItem[] = [
     featured: true,
     body: (
       <>
-        Building{" "}
-        <a href={links.loopy} target="_blank" rel="noopener noreferrer">
-          <strong>Loopy</strong>
-        </a>
-        , a calm control room for running parallel coding agents in Git worktrees, and open-sourcing my agent
-        skills in{" "}
+        I open-sourced the coding workflows I use every day in{" "}
         <a href={links.antSkills} target="_blank" rel="noopener noreferrer">
           ant-skills
         </a>
@@ -939,10 +1034,19 @@ export const recruiterFaq: { q: string; a: string }[] = [
 ];
 
 /**
- * Captions for the photos page, keyed by the file's name in src/assets/gallery/.
+ * Captions and topics for the Life page, keyed by the file's name in src/assets/gallery/.
  * Optional: a photo with no entry just has no caption.
  */
-export const photoCaptions: Record<string, string> = {
-  "2026-06-04-late-night.jpg": "Late night, mid-build",
-  "2026-06-04-udon.jpg": "Udon run",
+export const photoDetails: Record<string, {caption: string; topic: string}> = {
+  "2026-06-04-late-night.jpg": { caption: "Late night, mid-build", topic: "Desk" },
+  "2026-06-04-udon.jpg": { caption: "Udon run", topic: "Food" },
+  "courts.jpg": { caption: "Dusk at the courts", topic: "Outdoors" },
+  "desk.jpg": { caption: "My desk", topic: "Desk" },
+  "feast.jpg": { caption: "Dinner spread", topic: "Food" },
+  "lights.jpg": { caption: "Through the windshield", topic: "Outdoors" },
+  "matcha.jpg": { caption: "Matcha break", topic: "Food" },
+  "pizza.jpg": { caption: "Pizza night", topic: "Food" },
+  "snow-day.jpg": { caption: "Snow day", topic: "Outdoors" },
+  "study-spot.jpg": { caption: "Study spot", topic: "Desk" },
+  "terminal.jpg": { caption: "At the terminal", topic: "Desk" },
 };

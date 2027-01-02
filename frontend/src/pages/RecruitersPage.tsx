@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import { Fragment } from "react";
 import { technologies, techPath } from "@/data/stack";
 import { experience, leadership, links, recruiterFaq, skillGroups } from "@/data/portfolio";
@@ -8,64 +9,68 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 export default function RecruitersPage() {
   return (
     <div className="ink-prose">
-      <section aria-labelledby="rec-hi">
-        <h2 id="rec-hi" className="ink-label ink-label--first">
-          Hey, thanks for stopping by
-        </h2>
-        <p className="ink-recruiter-sub">
-          A quick overview of who I am and what I&rsquo;ve shipped. Wherever I could, I linked the live app, case study,
-          or source behind each project so you don&rsquo;t have to take my word for it.
-        </p>
-        <p className="ink-status">
-          <span className="ink-status-dot" aria-hidden="true" />
-          <span>
-            Currently interning as a Software Engineer at <strong>SAP</strong> in Vancouver. Studying Data Science at <strong>SFU</strong>, graduating <strong>May 2028</strong>.
-          </span>
-        </p>
-      </section>
-
+      <div className="recruiter-callout" id="rec-hi">
+        <UserRound aria-hidden size={20} />
+        <div>
+          <p>
+            I’m Anton, a software engineering intern at <strong>SAP</strong> in Vancouver. I study Data Science
+            at <strong>SFU</strong> and graduate in <strong>May 2028</strong>.
+          </p>
+          <div className="ink-item-links">
+            <Link to="/resume">Résumé</Link>
+            <Link to="/projects">Projects</Link>
+            <a href={`mailto:${links.email}`}>Email me</a>
+          </div>
+        </div>
+      </div>
       <section aria-labelledby="rec-looking">
         <h2 id="rec-looking" className="ink-label">
           What I&rsquo;m looking for
         </h2>
-        <p className="ink-recruiter-sub">Four areas I&rsquo;d love to contribute to, each backed by shipped work:</p>
-        <div className="ink-target-list">
-          <p>
-            <strong>Software Engineering Intern / Co-op roles</strong>: shipped 40 features and fixes in 2 months at{" "}
-            <strong>SAP</strong> to launch an AI documentation workspace serving 20,000 API requests on day one, backed
-            by comprehensive unit and regression test coverage.
-          </p>
-          <p>
-            <strong>AI-native developer tooling</strong>: building{" "}
-            <a href={links.loopy} {...ext}>
-              Loopy
-            </a>{" "}
-            (graph-based workflow engine for coding agents in isolated Git worktrees),{" "}
-            <a href={links.splice} {...ext}>
-              Splice
-            </a>{" "}
-            (MCP server sharing versioned project context across ChatGPT, Claude, Codex and Claude Code), and
-            maintaining{" "}
-            <a href={links.antSkills} {...ext}>
-              ant-skills
-            </a>
-            , an open-source collection of agent skills for code review, PR automation, and guided walkthroughs.
-          </p>
-          <p>
-            <strong>Full-stack &amp; backend engineering</strong>: pure event-reducer architecture and Spring Boot
-            microservices at <strong>SAP</strong>, plus a Dockerized Spring Boot + PostgreSQL solar sizing tool acquired
-            and deployed by <strong>Xantrex Technology Inc.</strong> after a 4-month development cycle.
-          </p>
-          <p>
-            <strong>Applied AI &amp; ML products</strong>:{" "}
-            <a href="https://syllabyss.tech" {...ext}>
-              Syllabyss
-            </a>{" "}
-            (two-pass Gemini citation pipeline confirming 98% of evidence + TimescaleDB hypertables),{" "}
-            <Link to="/projects/verifai">VerifAI</Link> (Groq + Gemini Search Grounding Chrome extension),{" "}
-            <Link to="/projects/bscode">BSCode</Link> (SillyHacks 2026 winner), and{" "}
-            <Link to="/projects/careerconnect">SFU CareerConnect</Link>.
-          </p>
+        <div className="ink-accordion-list">
+          <details className="ink-accordion" open>
+            <summary>Software engineering internships and co-ops</summary>
+            <p className="ink-accordion-body">
+              At SAP, I shipped 40 features and fixes in two months, with unit and regression tests. Our AI
+              documentation workspace handled 20,000 API requests on launch day.
+            </p>
+          </details>
+          <details className="ink-accordion">
+            <summary>AI developer tools</summary>
+            <p className="ink-accordion-body">
+              I’m building{" "}
+              <a href={links.splice} {...ext}>
+                Splice
+              </a>
+              , an MCP server that shares versioned project context across ChatGPT, Claude, Codex and Claude
+              Code. I also maintain{" "}
+              <a href={links.antSkills} {...ext}>
+                ant-skills
+              </a>
+              , an open-source collection of agent skills for code review, PR automation and guided
+              walkthroughs.
+            </p>
+          </details>
+          <details className="ink-accordion">
+            <summary>Full-stack and backend engineering</summary>
+            <p className="ink-accordion-body">
+              At SAP, I work with event reducers and Spring Boot microservices. I also spent four months
+              building a solar sizing tool with Docker, Spring Boot and PostgreSQL. Xantrex Technology Inc.
+              acquired and deployed it.
+            </p>
+          </details>
+          <details className="ink-accordion">
+            <summary>Applied AI and machine learning</summary>
+            <p className="ink-accordion-body">
+              <a href="https://syllabyss.tech" {...ext}>
+                Syllabyss
+              </a>{" "}
+              uses TimescaleDB hypertables and a two-pass Gemini pipeline that verified 98% of citation
+              evidence. I’ve also worked on <Link to="/projects/verifai">VerifAI</Link>, a Chrome extension
+              using Groq and Gemini Search Grounding, <Link to="/projects/bscode">BSCode</Link>, a SillyHacks
+              2026 winner, and <Link to="/projects/careerconnect">SFU CareerConnect</Link>.
+            </p>
+          </details>
         </div>
       </section>
 
@@ -87,6 +92,17 @@ export default function RecruitersPage() {
                 </span>
               </summary>
               <div className="ink-accordion-body">
+                <p>
+                  {job.url ? (
+                    <a href={job.url} {...ext}>
+                      {job.org} ↗
+                    </a>
+                  ) : (
+                    job.org
+                  )}
+                  {job.location && " · " + job.location}
+                </p>
+                {!!job.stack.length && <p>{job.stack.join(" · ")}</p>}
                 {job.points.length > 0 && (
                   <ul>
                     {job.points.map((pt) => (
@@ -116,6 +132,17 @@ export default function RecruitersPage() {
                 </span>
               </summary>
               <div className="ink-accordion-body">
+                <p>
+                  {item.url ? (
+                    <a href={item.url} {...ext}>
+                      {item.org} ↗
+                    </a>
+                  ) : (
+                    item.org
+                  )}
+                  {item.location && " · " + item.location}
+                </p>
+                {!!item.stack.length && <p>{item.stack.join(" · ")}</p>}
                 {item.points.length > 0 && (
                   <ul>
                     {item.points.map((pt) => (
@@ -137,19 +164,26 @@ export default function RecruitersPage() {
           {skillGroups.map((group) => (
             <div key={group.label} className="ink-skills-row">
               <span className="ink-skills-cat">{group.label}</span>
-              <span className="ink-skills-vals">{group.items.map((item, index) => (
-                <Fragment key={item}>
-                  {index > 0 && " · "}
-                  {technologies.some(tag => tag.name === item) ? <Link to={techPath(item)}>{item}</Link> : item}
-                </Fragment>
-              ))}</span>
+              <span className="ink-skills-vals">
+                {group.items.map((item, index) => (
+                  <Fragment key={item}>
+                    {index > 0 && " · "}
+                    {technologies.some((tag) => tag.name === item) ? (
+                      <Link to={techPath(item)}>{item}</Link>
+                    ) : (
+                      item
+                    )}
+                  </Fragment>
+                ))}
+              </span>
             </div>
           ))}
         </div>
         <p className="ink-edu-note">
-          B.S. Data Science, Simon Fraser University (Expected May 2028) &middot; Previously Computer Science, Douglas
-          College. Coursework: Data Structures &amp; Algorithms, Software Engineering, Database Systems, Data Science,
-          Server-Side Development, Artificial Intelligence, Probability &amp; Statistics, R for Data Science.
+          B.S. Data Science, Simon Fraser University (Expected May 2028) &middot; Previously Computer Science,
+          Douglas College. Coursework: Data Structures &amp; Algorithms, Software Engineering, Database Systems,
+          Data Science, Server-Side Development, Artificial Intelligence, Probability &amp; Statistics, R for
+          Data Science.
         </p>
       </section>
 

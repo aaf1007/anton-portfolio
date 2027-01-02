@@ -3,18 +3,26 @@ import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { links, projects } from "@/data/portfolio";
 import { technologies, techPath } from "@/data/stack";
+import { casePages, projectPage } from "@/lib/workspace";
 import { flipTheme } from "@/lib/theme";
 
 const pages = [
   ["Home", "/"],
+  ["About me", "/#sec-about"],
+  ["Experience", "/experience"],
   ["Projects", "/projects"],
   ["Latest news", "/#sec-news"],
   ["Guestbook", "/guestbook"],
   ["Life", "/life"],
   ["For recruiters", "/recruiters"],
   ["Resume", "/resume"],
-  ["Experience", "/experience"],
   ["GitHub activity", "/#activity"],
+  ["Education", "/#sec-education"],
+  ["Leadership", "/#sec-leadership"],
+  ["Tech stack", "/#sec-stack"],
+  ["AI workflow", "/#sec-ai-workflow"],
+  ["Open source", "/#sec-open-source"],
+  ["Case studies", "/#sec-case-studies"],
 ];
 
 type Command = { label: string; group: string; to?: string; action?: "copy" | "theme"; keywords?: string };
@@ -26,14 +34,13 @@ const commands: Command[] = [
   ...pages.slice(5).map(([label, to]) => ({ label, to, group: "Page" })),
   { label: "GitHub", to: links.github, group: "Profile" },
   { label: "LinkedIn", to: links.linkedin, group: "Profile" },
-  ...[...projects]
-    .reverse()
-    .map((p) => ({
-      label: p.title,
-      group: "Project",
-      to: p.caseStudy ?? p.live ?? p.github,
-      keywords: p.stack.join(" "),
-    })),
+  ...casePages.map((page) => ({ label: page.title, group: "Case study", to: page.path })),
+  ...[...projects].reverse().map((p) => ({
+    label: p.title,
+    group: "Project",
+    to: projectPage(p).path,
+    keywords: [...(p.aliases ?? []), ...p.stack].join(" "),
+  })),
   ...technologies.map(({ name }) => ({ label: name, group: "Tech stack", to: techPath(name) })),
 ];
 
@@ -109,6 +116,7 @@ export default function Commands() {
         aria-haspopup="dialog"
       >
         <Search aria-hidden size={15} />
+        <span>Search</span>
         <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd>
       </button>
       <dialog

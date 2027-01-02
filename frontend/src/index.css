@@ -1,33 +1,45 @@
 @import "tailwindcss";
 
-/* Ink palette: near-black paper and warm off-white type by default;
-   light mode flips to warm paper with deep ink. Everything structural is a
-   hairline; nothing has a box or fill unless it earns one. */
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource/dm-mono/latin-400.css";
+@import "@fontsource/dm-mono/latin-500.css";
 
 :root {
-  --ink-bg: #060606;
-  --ink-fg: #ededed;
-  --ink-muted: #a3a3a3;
-  --ink-faint: rgba(255, 255, 255, 0.42);
-  --ink-rule: rgba(255, 255, 255, 0.12);
-  --ink-stroke: rgba(255, 255, 255, 0.09);
-  --ink-panel: #0e0e0e;
-  --ink-overlay: rgba(6, 6, 6, 0.9);
-  --ink-font: "Inter", -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --ink-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ink-measure: 672px;
+  --ink-bg: #191919;
+  --ink-fg: #efefed;
+  --ink-muted: #c6c5c2;
+  --ink-faint: #a09e99;
+  --ink-rule: #ffffff19;
+  --ink-stroke: #ffffff12;
+  --ink-panel: #ffffff0a;
+  --ink-overlay: #191919ec;
+  --rail: #202020;
+  --active: #2e2e2e;
+  --bar: #373735;
+  --tile: #292929;
+  --preview: #303030;
+  --popover-bg: #252525;
+  --ink-font: "Inter Variable", -apple-system, system-ui, sans-serif;
+  --ink-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ink-measure: 755px;
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --ink-bg: #fbfaf8;
-  --ink-fg: #16171a;
-  --ink-muted: rgba(22, 23, 26, 0.68);
-  --ink-faint: rgba(22, 23, 26, 0.42);
-  --ink-rule: rgba(22, 23, 26, 0.14);
-  --ink-stroke: rgba(0, 0, 0, 0.1);
-  --ink-panel: rgba(22, 23, 26, 0.03);
-  --ink-overlay: rgba(251, 250, 248, 0.92);
+  --ink-bg: #fff;
+  --ink-fg: #37352f;
+  --ink-muted: #56554f;
+  --ink-faint: #72716b;
+  --ink-rule: #0000001a;
+  --ink-stroke: #00000012;
+  --ink-panel: #0000000a;
+  --ink-overlay: #ffffffed;
+  --rail: #f8f8f7;
+  --active: #ebebea;
+  --bar: #eeedeb;
+  --tile: #fff;
+  --preview: #f6f5f4;
+  --popover-bg: #fff;
   color-scheme: light;
 }
 
